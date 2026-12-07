@@ -219,6 +219,10 @@ public partial record CustomerModel : BaseNopEntityModel, IAclSupportedModel
     //reward points history
     public bool DisplayRewardPointsHistory { get; set; }
 
+    public bool CanViewOrders { get; set; }
+    public bool CanViewActivityLog { get; set; }
+    public bool CanImpersonate { get; set; }
+
     public AddRewardPointsToCustomerModel AddRewardPoints { get; set; }
 
     public CustomerRewardPointsSearchModel CustomerRewardPointsSearchModel { get; set; }

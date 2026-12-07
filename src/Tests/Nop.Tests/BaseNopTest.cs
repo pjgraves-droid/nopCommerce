@@ -471,6 +471,7 @@ public partial class BaseNopTest
         services.AddTransient<IBaseAdminModelFactory, BaseAdminModelFactory>();
         services.AddTransient<IActivityLogModelFactory, ActivityLogModelFactory>();
         services.AddTransient<IAddressAttributeModelFactory, AddressAttributeModelFactory>();
+        services.AddTransient<IAddressModelFactory, AddressModelFactory>();
         services.AddTransient<IAffiliateModelFactory, AffiliateModelFactory>();
         services.AddTransient<IBlogModelFactory, BlogModelFactory>();
         services.AddTransient<ICampaignModelFactory, CampaignModelFactory>();

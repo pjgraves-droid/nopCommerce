@@ -23,6 +23,7 @@ using Nop.Services.Logging;
 using Nop.Services.Media;
 using Nop.Services.Messages;
 using Nop.Services.Orders;
+using Nop.Services.Security;
 using Nop.Services.Stores;
 using Nop.Services.Tax;
 using Nop.Web.Areas.Admin.Infrastructure.Mapper.Extensions;
@@ -65,6 +66,7 @@ public partial class CustomerModelFactory : ICustomerModelFactory
     protected readonly ILocalizationService _localizationService;
     protected readonly INewsLetterSubscriptionService _newsLetterSubscriptionService;
     protected readonly IOrderService _orderService;
+    protected readonly IPermissionService _permissionService;
     protected readonly IPictureService _pictureService;
     protected readonly IPriceFormatter _priceFormatter;
     protected readonly IProductAttributeFormatter _productAttributeFormatter;
@@ -109,6 +111,7 @@ public partial class CustomerModelFactory : ICustomerModelFactory
         ILocalizationService localizationService,
         INewsLetterSubscriptionService newsLetterSubscriptionService,
         IOrderService orderService,
+        IPermissionService permissionService,
         IPictureService pictureService,
         IPriceFormatter priceFormatter,
         IProductAttributeFormatter productAttributeFormatter,
@@ -149,6 +152,7 @@ public partial class CustomerModelFactory : ICustomerModelFactory
         _localizationService = localizationService;
         _newsLetterSubscriptionService = newsLetterSubscriptionService;
         _orderService = orderService;
+        _permissionService = permissionService;
         _pictureService = pictureService;
         _priceFormatter = priceFormatter;
         _productAttributeFormatter = productAttributeFormatter;
@@ -744,6 +748,9 @@ public partial class CustomerModelFactory : ICustomerModelFactory
         }
 
         model.UsernamesEnabled = _customerSettings.UsernamesEnabled;
+        model.CanViewOrders = await _permissionService.AuthorizeAsync(StandardPermission.Orders.ORDERS_VIEW);
+        model.CanViewActivityLog = await _permissionService.AuthorizeAsync(StandardPermission.Customers.ACTIVITY_LOG_VIEW);
+        model.CanImpersonate = await _permissionService.AuthorizeAsync(StandardPermission.Customers.CUSTOMERS_IMPERSONATION);
         model.AllowCustomersToSetTimeZone = _dateTimeSettings.AllowCustomersToSetTimeZone;
         model.FirstNameEnabled = _customerSettings.FirstNameEnabled;
         model.LastNameEnabled = _customerSettings.LastNameEnabled;
