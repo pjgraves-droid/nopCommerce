@@ -126,11 +126,18 @@ public partial class SpecificationAttributeService : ISpecificationAttributeServ
     /// A task that represents the asynchronous operation
     /// The task result contains the specification attribute groups
     /// </returns>
-    public virtual async Task<IPagedList<SpecificationAttributeGroup>> GetSpecificationAttributeGroupsAsync(int pageIndex = 0, int pageSize = int.MaxValue)
+    public virtual async Task<IPagedList<SpecificationAttributeGroup>> GetSpecificationAttributeGroupsAsync(int pageIndex = 0, int pageSize = int.MaxValue, string searchName = null)
     {
-        var query = from sag in _specificationAttributeGroupRepository.Table
-            orderby sag.DisplayOrder, sag.Id
-            select sag;
+        var query = _specificationAttributeGroupRepository.Table;
+
+        if (!string.IsNullOrWhiteSpace(searchName))
+        {
+            query = query.Where(sag =>
+                sag.Name.Contains(searchName) ||
+                _specificationAttributeRepository.Table.Any(sa => sa.SpecificationAttributeGroupId == sag.Id && sa.Name.Contains(searchName)));
+        }
+
+        query = query.OrderBy(sag => sag.DisplayOrder).ThenBy(sag => sag.Id);
 
         return await query.ToPagedListAsync(pageIndex, pageSize);
     }
@@ -267,11 +274,14 @@ public partial class SpecificationAttributeService : ISpecificationAttributeServ
     /// A task that represents the asynchronous operation
     /// The task result contains the specification attributes
     /// </returns>
-    public virtual async Task<IList<SpecificationAttribute>> GetSpecificationAttributesByGroupIdAsync(int? specificationAttributeGroupId = null)
+    public virtual async Task<IList<SpecificationAttribute>> GetSpecificationAttributesByGroupIdAsync(int? specificationAttributeGroupId = null, string searchName = null)
     {
         var query = _specificationAttributeRepository.Table;
         if (!specificationAttributeGroupId.HasValue || specificationAttributeGroupId > 0)
             query = query.Where(sa => sa.SpecificationAttributeGroupId == specificationAttributeGroupId);
+
+        if (!string.IsNullOrWhiteSpace(searchName))
+            query = query.Where(sa => sa.Name.Contains(searchName));
 
         query = query.OrderBy(sa => sa.DisplayOrder).ThenBy(sa => sa.Id);
 
