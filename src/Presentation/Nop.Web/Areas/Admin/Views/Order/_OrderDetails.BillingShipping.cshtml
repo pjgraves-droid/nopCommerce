@@ -607,10 +607,12 @@
             </div>
         </div>
 
-        <div class="card card-default">
-            <div class="card-header">
-                @T("Admin.Orders.Shipments")
-            </div>
+        @if (Model.CanViewShipments)
+        {
+            <div class="card card-default">
+                <div class="card-header">
+                    @T("Admin.Orders.Shipments")
+                </div>
             <div class="card-body">
                 @await Html.PartialAsync("Table", new DataTablesModel
                 {
@@ -713,14 +715,15 @@
                     }
                 })
             </div>
-            @if (Model.CanAddNewShipments)
-            {
-                <div class="card-footer">
-                    <button type="submit" id="btnAddNewShipment" name="btnAddNewShipment" onclick="javascript:setLocation('@(Url.Action("AddShipment", "Order", new { id = Model.Id }))'); return false;" class="btn btn-primary">
-                        @T("Admin.Orders.Shipments.AddNew")
-                    </button>
-                </div>
-            }
-        </div>
+                @if (Model.CanAddNewShipments)
+                {
+                    <div class="card-footer">
+                        <button type="submit" id="btnAddNewShipment" name="btnAddNewShipment" onclick="javascript:setLocation('@(Url.Action("AddShipment", "Order", new { id = Model.Id }))'); return false;" class="btn btn-primary">
+                            @T("Admin.Orders.Shipments.AddNew")
+                        </button>
+                    </div>
+                }
+            </div>
+        }
     }
 </div>
