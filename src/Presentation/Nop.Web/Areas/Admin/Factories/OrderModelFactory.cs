@@ -71,6 +71,7 @@ public partial class OrderModelFactory : IOrderModelFactory
     protected readonly IOrderService _orderService;
     protected readonly IPaymentPluginManager _paymentPluginManager;
     protected readonly IPaymentService _paymentService;
+    protected readonly IPermissionService _permissionService;
     protected readonly IPictureService _pictureService;
     protected readonly IPriceCalculationService _priceCalculationService;
     protected readonly IPriceFormatter _priceFormatter;
@@ -122,6 +123,7 @@ public partial class OrderModelFactory : IOrderModelFactory
         IOrderService orderService,
         IPaymentPluginManager paymentPluginManager,
         IPaymentService paymentService,
+        IPermissionService permissionService,
         IPictureService pictureService,
         IPriceCalculationService priceCalculationService,
         IPriceFormatter priceFormatter,
@@ -168,6 +170,7 @@ public partial class OrderModelFactory : IOrderModelFactory
         _orderService = orderService;
         _paymentPluginManager = paymentPluginManager;
         _paymentService = paymentService;
+        _permissionService = permissionService;
         _pictureService = pictureService;
         _priceCalculationService = priceCalculationService;
         _priceFormatter = priceFormatter;
@@ -1221,6 +1224,7 @@ public partial class OrderModelFactory : IOrderModelFactory
         }
 
         model.IsLoggedInAsVendor = await _workContext.GetCurrentVendorAsync() != null;
+        model.CanViewShipments = await _permissionService.AuthorizeAsync(StandardPermission.Orders.SHIPMENTS_VIEW);
         model.AllowCustomersToSelectTaxDisplayType = _taxSettings.AllowCustomersToSelectTaxDisplayType;
         model.TaxDisplayType = _taxSettings.TaxDisplayType;
 

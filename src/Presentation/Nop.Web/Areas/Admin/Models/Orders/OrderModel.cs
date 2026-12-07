@@ -187,6 +187,7 @@ public partial record OrderModel : BaseNopEntityModel
     public string ShippingMethod { get; set; }
     public string ShippingAddressGoogleMapsUrl { get; set; }
     public bool CanAddNewShipments { get; set; }
+    public bool CanViewShipments { get; set; }
 
     //billing info
     [NopResourceDisplayName("Admin.Orders.Fields.BillingAddress")]
