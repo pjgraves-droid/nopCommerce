@@ -435,6 +435,8 @@ public partial record ProductModel : BaseNopEntityModel,
     //vendor
     public bool IsLoggedInAsVendor { get; set; }
 
+    public bool CanViewOrders { get; set; }
+
     //pictures
     public ProductPictureModel AddPictureModel { get; set; }
     public IList<ProductPictureModel> ProductPictureModels { get; set; }
