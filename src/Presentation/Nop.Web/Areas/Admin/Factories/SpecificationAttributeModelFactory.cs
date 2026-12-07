@@ -117,15 +117,21 @@ public partial class SpecificationAttributeModelFactory : ISpecificationAttribut
 
         //get specification attribute groups
         var specificationAttributeGroups = await _specificationAttributeService
-            .GetSpecificationAttributeGroupsAsync(searchModel.Page - 1, searchModel.PageSize);
+            .GetSpecificationAttributeGroupsAsync(searchModel.Page - 1, searchModel.PageSize, searchModel.SearchName);
 
         if (searchModel.Page == 1)
         {
-            //dislpay default group with non-grouped specification attributes on first page
-            specificationAttributeGroups.Insert(0, new SpecificationAttributeGroup
+            var hasMatchingUngrouped = string.IsNullOrWhiteSpace(searchModel.SearchName) ||
+                (await _specificationAttributeService.GetSpecificationAttributesByGroupIdAsync(null, searchModel.SearchName)).Any();
+
+            if (hasMatchingUngrouped)
             {
-                Name = await _localizationService.GetResourceAsync("Admin.Catalog.Attributes.SpecificationAttributes.SpecificationAttributeGroup.DefaultGroupName")
-            });
+                //display default group with non-grouped specification attributes on first page
+                specificationAttributeGroups.Insert(0, new SpecificationAttributeGroup
+                {
+                    Name = await _localizationService.GetResourceAsync("Admin.Catalog.Attributes.SpecificationAttributes.SpecificationAttributeGroup.DefaultGroupName")
+                });
+            }
         }
 
         //prepare list model
@@ -186,7 +192,7 @@ public partial class SpecificationAttributeModelFactory : ISpecificationAttribut
         ArgumentNullException.ThrowIfNull(searchModel);
 
         //get specification attributes
-        var specificationAttributes = (await _specificationAttributeService.GetSpecificationAttributesByGroupIdAsync(group?.Id)).ToPagedList(searchModel);
+        var specificationAttributes = (await _specificationAttributeService.GetSpecificationAttributesByGroupIdAsync(group?.Id, searchModel.SearchName)).ToPagedList(searchModel);
 
         //prepare list model
         var model = new SpecificationAttributeListModel().PrepareToGrid(searchModel, specificationAttributes, () =>
