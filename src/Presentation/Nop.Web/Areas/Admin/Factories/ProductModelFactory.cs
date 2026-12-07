@@ -21,6 +21,7 @@ using Nop.Services.Helpers;
 using Nop.Services.Localization;
 using Nop.Services.Media;
 using Nop.Services.Orders;
+using Nop.Services.Security;
 using Nop.Services.Seo;
 using Nop.Services.Shipping;
 using Nop.Services.Stores;
@@ -56,6 +57,7 @@ public partial class ProductModelFactory : IProductModelFactory
     protected readonly IManufacturerService _manufacturerService;
     protected readonly IMeasureService _measureService;
     protected readonly IOrderService _orderService;
+    protected readonly IPermissionService _permissionService;
     protected readonly IPictureService _pictureService;
     protected readonly IPriceFormatter _priceFormatter;
     protected readonly IProductAttributeFormatter _productAttributeFormatter;
@@ -100,6 +102,7 @@ public partial class ProductModelFactory : IProductModelFactory
         IManufacturerService manufacturerService,
         IMeasureService measureService,
         IOrderService orderService,
+        IPermissionService permissionService,
         IPictureService pictureService,
         IPriceFormatter priceFormatter,
         IProductAttributeFormatter productAttributeFormatter,
@@ -140,6 +143,7 @@ public partial class ProductModelFactory : IProductModelFactory
         _manufacturerService = manufacturerService;
         _measureService = measureService;
         _orderService = orderService;
+        _permissionService = permissionService;
         _pictureService = pictureService;
         _priceFormatter = priceFormatter;
         _productAttributeFormatter = productAttributeFormatter;
@@ -901,6 +905,7 @@ public partial class ProductModelFactory : IProductModelFactory
 
         var currentVendor = await _workContext.GetCurrentVendorAsync();
         model.IsLoggedInAsVendor = currentVendor != null;
+        model.CanViewOrders = await _permissionService.AuthorizeAsync(StandardPermission.Orders.ORDERS_VIEW);
 
         //prepare localized models
         if (!excludeProperties)
