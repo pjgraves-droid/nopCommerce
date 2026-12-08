@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.StaticFiles;
 using Newtonsoft.Json;
 using Nop.Core;
+using Nop.Core.Infrastructure;
 using Nop.Services.Media.RoxyFileman;
 using Nop.Services.Security;
 using Nop.Web.Areas.Admin.Models.Media;
@@ -42,6 +43,15 @@ public partial class RoxyFilemanController : BaseAdminController
     protected virtual JsonResult JsonError(string message)
     {
         return Json(new { res = "error", msg = message });
+    }
+
+    /// <summary>
+    /// Load the RoxyFileman configuration if this process has not loaded it yet
+    /// </summary>
+    protected virtual async Task EnsureConfigurationAsync()
+    {
+        if (Singleton<RoxyFilemanConfig>.Instance is null)
+            await _roxyFilemanService.ConfigureAsync(Request.PathBase.ToString());
     }
 
     #endregion
@@ -138,7 +148,7 @@ public partial class RoxyFilemanController : BaseAdminController
             if (!await _permissionService.AuthorizeAsync(StandardPermission.System.HTML_EDITOR_MANAGE_PICTURES))
                 throw new Exception("You don't have required permission");
 
-            await _roxyFilemanService.ConfigureAsync(Request.PathBase.ToString());
+            await EnsureConfigurationAsync();
 
             _roxyFilemanService.CopyFile(f, n);
 
@@ -240,7 +250,7 @@ public partial class RoxyFilemanController : BaseAdminController
             if (!await _permissionService.AuthorizeAsync(StandardPermission.System.HTML_EDITOR_MANAGE_PICTURES))
                 throw new Exception("You don't have required permission");
 
-            await _roxyFilemanService.ConfigureAsync(Request.PathBase.ToString());
+            await EnsureConfigurationAsync();
 
             _roxyFilemanService.MoveFile(f, n);
 
@@ -278,7 +288,7 @@ public partial class RoxyFilemanController : BaseAdminController
             if (!await _permissionService.AuthorizeAsync(StandardPermission.System.HTML_EDITOR_MANAGE_PICTURES))
                 throw new Exception("You don't have required permission");
 
-            await _roxyFilemanService.ConfigureAsync(Request.PathBase.ToString());
+            await EnsureConfigurationAsync();
 
             _roxyFilemanService.RenameFile(f, n);
 
@@ -325,7 +335,7 @@ public partial class RoxyFilemanController : BaseAdminController
             if (!form.Files.Any())
                 throw new RoxyFilemanException("E_UploadNoFiles");
 
-            await _roxyFilemanService.ConfigureAsync(Request.PathBase.ToString());
+            await EnsureConfigurationAsync();
 
             await _roxyFilemanService.UploadFilesAsync(uploadModel.D, form.Files);
 
