@@ -11,22 +11,22 @@ public partial class MessageTemplate : BaseEntity, ILocalizedEntity, IStoreMappi
     /// <summary>
     /// Gets or sets the name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets the BCC Email addresses
     /// </summary>
-    public string BccEmailAddresses { get; set; }
+    public string? BccEmailAddresses { get; set; }
 
     /// <summary>
     /// Gets or sets the subject
     /// </summary>
-    public string Subject { get; set; }
+    public string? Subject { get; set; }
 
     /// <summary>
     /// Gets or sets the body
     /// </summary>
-    public string Body { get; set; }
+    public string? Body { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the template is active

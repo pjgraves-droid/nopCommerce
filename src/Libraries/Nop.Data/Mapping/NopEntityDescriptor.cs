@@ -7,7 +7,7 @@ public partial class NopEntityDescriptor
         Fields = new List<NopEntityFieldDescriptor>();
     }
 
-    public string EntityName { get; set; }
-    public string SchemaName { get; set; }
+    public string EntityName { get; set; } = string.Empty;
+    public string? SchemaName { get; set; }
     public ICollection<NopEntityFieldDescriptor> Fields { get; set; }
 }

@@ -32,22 +32,22 @@ public partial class Product : BaseEntity, ILocalizedEntity, ISlugSupported, IAc
     /// <summary>
     /// Gets or sets the name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets the short description
     /// </summary>
-    public string ShortDescription { get; set; }
+    public string? ShortDescription { get; set; }
 
     /// <summary>
     /// Gets or sets the full description
     /// </summary>
-    public string FullDescription { get; set; }
+    public string? FullDescription { get; set; }
 
     /// <summary>
     /// Gets or sets the admin comment
     /// </summary>
-    public string AdminComment { get; set; }
+    public string? AdminComment { get; set; }
 
     /// <summary>
     /// Gets or sets a value of used product template identifier
@@ -67,17 +67,17 @@ public partial class Product : BaseEntity, ILocalizedEntity, ISlugSupported, IAc
     /// <summary>
     /// Gets or sets the meta keywords
     /// </summary>
-    public string MetaKeywords { get; set; }
+    public string? MetaKeywords { get; set; }
 
     /// <summary>
     /// Gets or sets the meta description
     /// </summary>
-    public string MetaDescription { get; set; }
+    public string? MetaDescription { get; set; }
 
     /// <summary>
     /// Gets or sets the meta title
     /// </summary>
-    public string MetaTitle { get; set; }
+    public string? MetaTitle { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the product allows customer reviews
@@ -117,17 +117,17 @@ public partial class Product : BaseEntity, ILocalizedEntity, ISlugSupported, IAc
     /// <summary>
     /// Gets or sets the SKU
     /// </summary>
-    public string Sku { get; set; }
+    public string? Sku { get; set; }
 
     /// <summary>
     /// Gets or sets the manufacturer part number
     /// </summary>
-    public string ManufacturerPartNumber { get; set; }
+    public string? ManufacturerPartNumber { get; set; }
 
     /// <summary>
     /// Gets or sets the Global Trade Item Number (GTIN). These identifiers include UPC (in North America), EAN (in Europe), JAN (in Japan), and ISBN (for books).
     /// </summary>
-    public string Gtin { get; set; }
+    public string? Gtin { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the product is gift card
@@ -152,7 +152,7 @@ public partial class Product : BaseEntity, ILocalizedEntity, ISlugSupported, IAc
     /// <summary>
     /// Gets or sets a required product identifiers (comma separated)
     /// </summary>
-    public string RequiredProductIds { get; set; }
+    public string? RequiredProductIds { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether required products are automatically added to the cart
@@ -207,7 +207,7 @@ public partial class Product : BaseEntity, ILocalizedEntity, ISlugSupported, IAc
     /// <summary>
     /// Gets or sets the text of license agreement
     /// </summary>
-    public string UserAgreementText { get; set; }
+    public string? UserAgreementText { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the product is recurring
@@ -352,7 +352,7 @@ public partial class Product : BaseEntity, ILocalizedEntity, ISlugSupported, IAc
     /// <summary>
     /// Gets or sets the comma separated list of allowed quantities. null or empty if any quantity is allowed
     /// </summary>
-    public string AllowedQuantities { get; set; }
+    public string? AllowedQuantities { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether we allow adding to the cart/wishlist only attribute combinations that exist and have stock greater than zero.

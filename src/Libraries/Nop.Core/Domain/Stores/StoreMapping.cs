@@ -13,7 +13,7 @@ public partial class StoreMapping : BaseEntity
     /// <summary>
     /// Gets or sets the entity name
     /// </summary>
-    public string EntityName { get; set; }
+    public string? EntityName { get; set; }
 
     /// <summary>
     /// Gets or sets the store identifier

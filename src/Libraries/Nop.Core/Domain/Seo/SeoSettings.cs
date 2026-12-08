@@ -10,7 +10,7 @@ public partial class SeoSettings : ISettings
     /// <summary>
     /// Page title separator
     /// </summary>
-    public string PageTitleSeparator { get; set; }
+    public string? PageTitleSeparator { get; set; }
 
     /// <summary>
     /// Page title SEO adjustment
@@ -60,12 +60,12 @@ public partial class SeoSettings : ISettings
     /// <summary>
     /// Slugs (seName) reserved for some other needs
     /// </summary>
-    public List<string> ReservedUrlRecordSlugs { get; set; }
+    public List<string>? ReservedUrlRecordSlugs { get; set; }
 
     /// <summary>
     /// Custom tags in the <![CDATA[<head></head>]]> section
     /// </summary>
-    public string CustomHeadTags { get; set; }
+    public string? CustomHeadTags { get; set; }
 
     /// <summary>
     /// A value indicating whether Microdata tags should be generated

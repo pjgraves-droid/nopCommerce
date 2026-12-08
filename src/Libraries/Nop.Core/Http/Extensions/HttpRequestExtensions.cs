@@ -71,7 +71,7 @@ public static class HttpRequestExtensions
     /// A task that represents the asynchronous operation
     /// The task result contains true if the any item is persists in the form, false in other case
     /// </returns>
-    public static async Task<bool> IsFormAnyAsync(this HttpRequest request, Func<string, bool> predicate = null)
+    public static async Task<bool> IsFormAnyAsync(this HttpRequest request, Func<string, bool>? predicate = null)
     {
         if (!request.HasFormContentType)
             return false;
@@ -110,7 +110,7 @@ public static class HttpRequestExtensions
     /// A task that represents the asynchronous operation
     /// The task result contains the <see cref="IFormFile"/> element or default value
     /// </returns>
-    public static async Task<IFormFile> GetFirstOrDefaultFileAsync(this HttpRequest request)
+    public static async Task<IFormFile?> GetFirstOrDefaultFileAsync(this HttpRequest request)
     {
         if (!request.HasFormContentType)
             return default;

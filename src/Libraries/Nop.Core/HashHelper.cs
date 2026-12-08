@@ -18,7 +18,7 @@ public partial class HashHelper
     {
         ArgumentException.ThrowIfNullOrEmpty(hashAlgorithm);
             
-        var algorithm = (HashAlgorithm)CryptoConfig.CreateFromName(hashAlgorithm) ?? throw new ArgumentException("Unrecognized hash name");
+        var algorithm = (HashAlgorithm?)CryptoConfig.CreateFromName(hashAlgorithm) ?? throw new ArgumentException("Unrecognized hash name");
 
         if (trimByteCount > 0 && data.Length > trimByteCount)
         {

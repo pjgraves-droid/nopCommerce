@@ -69,7 +69,7 @@ public partial class MsSqlNopDataProvider : BaseDataProvider, INopDataProvider
 
             var command = connection.CreateCommand();
             command.CommandText = query;
-            command.Connection.Open();
+            command.Connection!.Open();
 
             command.ExecuteNonQuery();
         }
@@ -162,7 +162,7 @@ public partial class MsSqlNopDataProvider : BaseDataProvider, INopDataProvider
     public virtual Task<int?> GetTableIdentAsync<TEntity>() where TEntity : BaseEntity
     {
         using var currentConnection = CreateDataConnection();
-        var tableName = NopMappingSchema.GetEntityDescriptor(typeof(TEntity)).EntityName;
+        var tableName = NopMappingSchema.GetEntityDescriptor(typeof(TEntity))!.EntityName;
 
         var result = currentConnection.Query<decimal?>($"SELECT IDENT_CURRENT('[{tableName}]') as Value")
             .FirstOrDefault();
@@ -183,7 +183,7 @@ public partial class MsSqlNopDataProvider : BaseDataProvider, INopDataProvider
         if (!currentIdent.HasValue || ident <= currentIdent.Value)
             return;
 
-        var tableName = NopMappingSchema.GetEntityDescriptor(typeof(TEntity)).EntityName;
+        var tableName = NopMappingSchema.GetEntityDescriptor(typeof(TEntity))!.EntityName;
 
         await currentConnection.ExecuteAsync($"DBCC CHECKIDENT([{tableName}], RESEED, {ident})");
     }

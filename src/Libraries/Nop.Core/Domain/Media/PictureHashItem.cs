@@ -13,14 +13,14 @@ public partial class PictureHashItem : IComparable, IComparable<PictureHashItem>
     /// <summary>
     /// Gets or sets the picture hash
     /// </summary>
-    public byte[] Hash { get; set; }
+    public byte[]? Hash { get; set; }
 
     /// <summary>
     /// Compares this instance to a specified and returns an indication
     /// </summary>
     /// <param name="obj">An object to compare with this instance</param>
     /// <returns></returns>
-    public int CompareTo(object obj)
+    public int CompareTo(object? obj)
     {
         return CompareTo(obj as PictureHashItem);
     }
@@ -30,7 +30,7 @@ public partial class PictureHashItem : IComparable, IComparable<PictureHashItem>
     /// </summary>
     /// <param name="other">An object to compare with this instance</param>
     /// <returns></returns>
-    public int CompareTo(PictureHashItem other)
+    public int CompareTo(PictureHashItem? other)
     {
         return other == null ? -1 : PictureId.CompareTo(other.PictureId);
     }

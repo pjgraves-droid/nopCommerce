@@ -23,12 +23,12 @@ public partial class PrivateMessage : BaseEntity
     /// <summary>
     /// Gets or sets the subject
     /// </summary>
-    public string Subject { get; set; }
+    public string? Subject { get; set; }
 
     /// <summary>
     /// Gets or sets the text
     /// </summary>
-    public string Text { get; set; }
+    public string? Text { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether message is read

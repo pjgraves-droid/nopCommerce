@@ -21,27 +21,27 @@ public partial class Customer : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the username
     /// </summary>
-    public string Username { get; set; }
+    public string? Username { get; set; }
 
     /// <summary>
     /// Gets or sets the email
     /// </summary>
-    public string Email { get; set; }
+    public string? Email { get; set; }
 
     /// <summary>
     /// Gets or sets the first name
     /// </summary>
-    public string FirstName { get; set; }
+    public string? FirstName { get; set; }
 
     /// <summary>
     /// Gets or sets the last name
     /// </summary>
-    public string LastName { get; set; }
+    public string? LastName { get; set; }
 
     /// <summary>
     /// Gets or sets the gender
     /// </summary>
-    public string Gender { get; set; }
+    public string? Gender { get; set; }
 
     /// <summary>
     /// Gets or sets the date of birth
@@ -51,32 +51,32 @@ public partial class Customer : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the company
     /// </summary>
-    public string Company { get; set; }
+    public string? Company { get; set; }
 
     /// <summary>
     /// Gets or sets the street address
     /// </summary>
-    public string StreetAddress { get; set; }
+    public string? StreetAddress { get; set; }
 
     /// <summary>
     /// Gets or sets the street address 2
     /// </summary>
-    public string StreetAddress2 { get; set; }
+    public string? StreetAddress2 { get; set; }
 
     /// <summary>
     /// Gets or sets the zip
     /// </summary>
-    public string ZipPostalCode { get; set; }
+    public string? ZipPostalCode { get; set; }
 
     /// <summary>
     /// Gets or sets the city
     /// </summary>
-    public string City { get; set; }
+    public string? City { get; set; }
 
     /// <summary>
     /// Gets or sets the county
     /// </summary>
-    public string County { get; set; }
+    public string? County { get; set; }
 
     /// <summary>
     /// Gets or sets the country id
@@ -91,17 +91,17 @@ public partial class Customer : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the phone number
     /// </summary>
-    public string Phone { get; set; }
+    public string? Phone { get; set; }
 
     /// <summary>
     /// Gets or sets the fax
     /// </summary>
-    public string Fax { get; set; }
+    public string? Fax { get; set; }
 
     /// <summary>
     /// Gets or sets the vat number
     /// </summary>
-    public string VatNumber { get; set; }
+    public string? VatNumber { get; set; }
 
     /// <summary>
     /// Gets or sets the vat number status id
@@ -111,12 +111,12 @@ public partial class Customer : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the time zone id
     /// </summary>
-    public string TimeZoneId { get; set; }
+    public string? TimeZoneId { get; set; }
 
     /// <summary>
     /// Gets or sets the custom attributes
     /// </summary>
-    public string CustomCustomerAttributesXML { get; set; }
+    public string? CustomCustomerAttributesXML { get; set; }
 
     /// <summary>
     /// Gets or sets the currency id
@@ -136,12 +136,12 @@ public partial class Customer : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the email that should be re-validated. Used in scenarios when a customer is already registered and wants to change an email address.
     /// </summary>
-    public string EmailToRevalidate { get; set; }
+    public string? EmailToRevalidate { get; set; }
 
     /// <summary>
     /// Gets or sets the admin comment
     /// </summary>
-    public string AdminComment { get; set; }
+    public string? AdminComment { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the customer is tax exempt
@@ -201,12 +201,12 @@ public partial class Customer : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the customer system name
     /// </summary>
-    public string SystemName { get; set; }
+    public string? SystemName { get; set; }
 
     /// <summary>
     /// Gets or sets the last IP address
     /// </summary>
-    public string LastIpAddress { get; set; }
+    public string? LastIpAddress { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time of entity creation

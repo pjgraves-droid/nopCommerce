@@ -63,7 +63,7 @@ public partial class PostgreSqlDataProvider : BaseDataProvider, INopDataProvider
     /// <param name="dataConnection">A database connection object</param>
     /// <typeparam name="TEntity">Entity type</typeparam>
     /// <returns>Returns the name of the sequence, or NULL if no sequence is associated with the column</returns>
-    protected virtual string GetSequenceName<TEntity>(DataConnection dataConnection) where TEntity : BaseEntity
+    protected virtual string? GetSequenceName<TEntity>(DataConnection dataConnection) where TEntity : BaseEntity
     {
         ArgumentNullException.ThrowIfNull(dataConnection);
 
@@ -133,7 +133,7 @@ public partial class PostgreSqlDataProvider : BaseDataProvider, INopDataProvider
 
             var command = connection.CreateCommand();
             command.CommandText = query;
-            command.Connection.Open();
+            command.Connection!.Open();
 
             command.ExecuteNonQuery();
         }
@@ -159,9 +159,9 @@ public partial class PostgreSqlDataProvider : BaseDataProvider, INopDataProvider
             {
                 builder.Database = databaseName;
                 using var connection = GetInternalDbConnection(builder.ConnectionString) as NpgsqlConnection;
-                var command = connection.CreateCommand();
+                var command = connection!.CreateCommand();
                 command.CommandText = "CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto;";
-                command.Connection.Open();
+                command.Connection!.Open();
                 command.ExecuteNonQuery();
                 connection.ReloadTypes();
 

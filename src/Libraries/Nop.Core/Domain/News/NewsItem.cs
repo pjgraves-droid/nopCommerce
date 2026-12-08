@@ -16,17 +16,17 @@ public partial class NewsItem : BaseEntity, ISlugSupported, IStoreMappingSupport
     /// <summary>
     /// Gets or sets the news title
     /// </summary>
-    public string Title { get; set; }
+    public string? Title { get; set; }
 
     /// <summary>
     /// Gets or sets the short text
     /// </summary>
-    public string Short { get; set; }
+    public string? Short { get; set; }
 
     /// <summary>
     /// Gets or sets the full text
     /// </summary>
-    public string Full { get; set; }
+    public string? Full { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the news item is published
@@ -56,17 +56,17 @@ public partial class NewsItem : BaseEntity, ISlugSupported, IStoreMappingSupport
     /// <summary>
     /// Gets or sets the meta keywords
     /// </summary>
-    public string MetaKeywords { get; set; }
+    public string? MetaKeywords { get; set; }
 
     /// <summary>
     /// Gets or sets the meta description
     /// </summary>
-    public string MetaDescription { get; set; }
+    public string? MetaDescription { get; set; }
 
     /// <summary>
     /// Gets or sets the meta title
     /// </summary>
-    public string MetaTitle { get; set; }
+    public string? MetaTitle { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time of entity creation

@@ -18,7 +18,7 @@ public partial class GdprLog : BaseEntity
     /// <summary>
     /// Gets or sets the customer info (when a customer records is already deleted)
     /// </summary>
-    public string CustomerInfo { get; set; }
+    public string? CustomerInfo { get; set; }
 
     /// <summary>
     /// Gets or sets the request type identifier
@@ -28,7 +28,7 @@ public partial class GdprLog : BaseEntity
     /// <summary>
     /// Gets or sets the request details
     /// </summary>
-    public string RequestDetails { get; set; }
+    public string? RequestDetails { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time of entity creation

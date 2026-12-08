@@ -4,7 +4,7 @@ namespace Nop.Data.Mapping;
 
 public partial class NopEntityFieldDescriptor
 {
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
     public bool IsIdentity { get; set; }
     public bool? IsNullable { get; set; }
     public bool IsPrimaryKey { get; set; }

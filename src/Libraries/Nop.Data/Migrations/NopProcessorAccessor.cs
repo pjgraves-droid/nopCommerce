@@ -1,4 +1,5 @@
-﻿using FluentMigrator;
+﻿using System.Diagnostics.CodeAnalysis;
+using FluentMigrator;
 using FluentMigrator.Exceptions;
 using FluentMigrator.Runner.Processors;
 
@@ -24,6 +25,7 @@ public class NopProcessorAccessor : IProcessorAccessor
     /// Configure processor
     /// </summary>
     /// <param name="processors">Collection of migration processors</param>
+    [MemberNotNull(nameof(Processor))]
     protected virtual void ConfigureProcessor(IList<IMigrationProcessor> processors)
     {
         var dataSettings = DataSettingsManager.LoadSettings();
@@ -32,7 +34,7 @@ public class NopProcessorAccessor : IProcessorAccessor
             throw new ProcessorFactoryNotFoundException("No migration processor registered.");
 
         if (dataSettings is null)
-            Processor = processors.FirstOrDefault();
+            Processor = processors.First();
         else
             Processor = dataSettings.DataProvider switch
             {

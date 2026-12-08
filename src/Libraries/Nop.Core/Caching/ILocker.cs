@@ -21,7 +21,7 @@ public partial interface ILocker
     /// <param name="action">Asynchronous background task to be performed</param>
     /// <param name="cancellationTokenSource">A CancellationTokenSource for manually canceling the task</param>
     /// <returns>A task that resolves true if lock was acquired and action was performed; otherwise false</returns>
-    Task RunWithHeartbeatAsync(string key, TimeSpan expirationTime, TimeSpan heartbeatInterval, Func<CancellationToken, Task> action, CancellationTokenSource cancellationTokenSource = default);
+    Task RunWithHeartbeatAsync(string key, TimeSpan expirationTime, TimeSpan heartbeatInterval, Func<CancellationToken, Task> action, CancellationTokenSource? cancellationTokenSource = default);
 
     /// <summary>
     /// Tries to cancel a background task by flagging it for cancellation on the next heartbeat.

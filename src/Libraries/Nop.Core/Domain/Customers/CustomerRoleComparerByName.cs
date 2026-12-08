@@ -8,7 +8,7 @@ public partial class CustomerRoleComparerByName : IEqualityComparer<CustomerRole
     /// <summary>
     /// Customer roles are equal if their names and system names are equal.
     /// </summary>
-    public bool Equals(CustomerRole x, CustomerRole y)
+    public bool Equals(CustomerRole? x, CustomerRole? y)
     {
         //Check whether the compared objects reference the same data.
         if (ReferenceEquals(x, y))

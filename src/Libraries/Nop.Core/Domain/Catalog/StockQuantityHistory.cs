@@ -18,7 +18,7 @@ public partial class StockQuantityHistory : BaseEntity
     /// <summary>
     /// Gets or sets the message
     /// </summary>
-    public string Message { get; set; }
+    public string? Message { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time of instance creation

@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Net;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Http.Features;
@@ -74,7 +75,7 @@ public partial class WebHelper : IWebHelper
     /// </summary>
     /// <param name="address">IP address</param>
     /// <returns>Result</returns>
-    protected virtual bool IsIpAddressSet(IPAddress address)
+    protected virtual bool IsIpAddressSet([NotNullWhen(true)] IPAddress? address)
     {
         var rez = address != null && address.ToString() != IPAddress.IPv6Loopback.ToString();
 
@@ -89,13 +90,13 @@ public partial class WebHelper : IWebHelper
     /// Get URL referrer if exists
     /// </summary>
     /// <returns>URL referrer</returns>
-    public virtual string GetUrlReferrer()
+    public virtual string? GetUrlReferrer()
     {
         if (!IsRequestAvailable())
             return string.Empty;
 
         //URL referrer is null in some case (for example, in IE 8)
-        return _httpContextAccessor.HttpContext.Request.Headers[HeaderNames.Referer];
+        return _httpContextAccessor.HttpContext!.Request.Headers[HeaderNames.Referer];
     }
 
     /// <summary>
@@ -126,11 +127,11 @@ public partial class WebHelper : IWebHelper
         var storeLocation = GetStoreLocation(useSsl ?? IsCurrentConnectionSecured());
 
         //add local path to the URL
-        var pageUrl = $"{storeLocation.TrimEnd('/')}{_httpContextAccessor.HttpContext.Request.Path}";
+        var pageUrl = $"{storeLocation.TrimEnd('/')}{_httpContextAccessor.HttpContext!.Request.Path}";
 
         //add query string to the URL
         if (includeQueryString)
-            pageUrl = $"{pageUrl}{_httpContextAccessor.HttpContext.Request.QueryString}";
+            pageUrl = $"{pageUrl}{_httpContextAccessor.HttpContext!.Request.QueryString}";
 
         //whether to convert the URL to lower case
         if (lowercaseUrl)
@@ -148,7 +149,7 @@ public partial class WebHelper : IWebHelper
         if (!IsRequestAvailable())
             return false;
 
-        return _httpContextAccessor.HttpContext.Request.IsHttps;
+        return _httpContextAccessor.HttpContext!.Request.IsHttps;
     }
 
     /// <summary>
@@ -162,7 +163,7 @@ public partial class WebHelper : IWebHelper
             return string.Empty;
 
         //try to get host from the request HOST header
-        var hostHeader = _httpContextAccessor.HttpContext.Request.Headers[HeaderNames.Host];
+        var hostHeader = _httpContextAccessor.HttpContext!.Request.Headers[HeaderNames.Host];
         if (StringValues.IsNullOrEmpty(hostHeader))
             return string.Empty;
 
@@ -189,7 +190,7 @@ public partial class WebHelper : IWebHelper
         if (!string.IsNullOrEmpty(storeHost))
         {
             //add application path base if exists
-            storeLocation = IsRequestAvailable() ? $"{storeHost.TrimEnd('/')}{_httpContextAccessor.HttpContext.Request.PathBase}" : storeHost;
+            storeLocation = IsRequestAvailable() ? $"{storeHost.TrimEnd('/')}{_httpContextAccessor.HttpContext!.Request.PathBase}" : storeHost;
         }
 
         //if host is empty (it is possible only when HttpContext is not available), use URL of a store entity configured in admin area
@@ -212,7 +213,7 @@ public partial class WebHelper : IWebHelper
         if (!IsRequestAvailable())
             return false;
 
-        string path = _httpContextAccessor.HttpContext.Request.Path;
+        string path = _httpContextAccessor.HttpContext!.Request.Path;
 
         //a little workaround. FileExtensionContentTypeProvider contains most of static file extensions. So we can use it
         //source: https://github.com/aspnet/StaticFiles/blob/dev/src/Microsoft.AspNetCore.StaticFiles/FileExtensionContentTypeProvider.cs
@@ -237,13 +238,13 @@ public partial class WebHelper : IWebHelper
             return url;
 
         //prepare URI object
-        var urlHelper = _urlHelperFactory.GetUrlHelper(_actionContextAccessor.ActionContext);
+        var urlHelper = _urlHelperFactory.GetUrlHelper(_actionContextAccessor.ActionContext!);
         var isLocalUrl = urlHelper.IsLocalUrl(url);
 
         var uriStr = url;
         if (isLocalUrl)
         {
-            var pathBase = _httpContextAccessor.HttpContext.Request.PathBase;
+            var pathBase = _httpContextAccessor.HttpContext!.Request.PathBase;
             uriStr = $"{GetStoreLocation().TrimEnd('/')}{(url.StartsWith(pathBase) ? url.Replace(pathBase, "") : url)}";
         }
 
@@ -276,7 +277,7 @@ public partial class WebHelper : IWebHelper
     /// <param name="key">Query parameter key to remove</param>
     /// <param name="value">Query parameter value to remove; pass null to remove all query parameters with the specified key</param>
     /// <returns>New URL without passed query parameter</returns>
-    public virtual string RemoveQueryString(string url, string key, string value = null)
+    public virtual string RemoveQueryString(string url, string key, string? value = null)
     {
         if (string.IsNullOrEmpty(url))
             return string.Empty;
@@ -285,13 +286,13 @@ public partial class WebHelper : IWebHelper
             return url;
 
         //prepare URI object
-        var urlHelper = _urlHelperFactory.GetUrlHelper(_actionContextAccessor.ActionContext);
+        var urlHelper = _urlHelperFactory.GetUrlHelper(_actionContextAccessor.ActionContext!);
         var isLocalUrl = urlHelper.IsLocalUrl(url);
         var uri = new Uri(isLocalUrl ? $"{GetStoreLocation().TrimEnd('/')}{url}" : url, UriKind.Absolute);
 
         //get current query parameters
         var queryParameters = QueryHelpers.ParseQuery(uri.Query)
-            .SelectMany(parameter => parameter.Value, (parameter, queryValue) => new KeyValuePair<string, string>(parameter.Key, queryValue))
+            .SelectMany(parameter => parameter.Value, (parameter, queryValue) => new KeyValuePair<string, string>(parameter.Key, queryValue!))
             .ToList();
 
         if (!string.IsNullOrEmpty(value))
@@ -320,15 +321,15 @@ public partial class WebHelper : IWebHelper
     /// <typeparam name="T">Returned value type</typeparam>
     /// <param name="name">Query parameter name</param>
     /// <returns>Query string value</returns>
-    public virtual T QueryString<T>(string name)
+    public virtual T? QueryString<T>(string name)
     {
         if (!IsRequestAvailable())
             return default;
 
-        if (StringValues.IsNullOrEmpty(_httpContextAccessor.HttpContext.Request.Query[name]))
+        if (StringValues.IsNullOrEmpty(_httpContextAccessor.HttpContext!.Request.Query[name]))
             return default;
 
-        return CommonHelper.To<T>(_httpContextAccessor.HttpContext.Request.Query[name].ToString());
+        return CommonHelper.To<T>(_httpContextAccessor.HttpContext!.Request.Query[name].ToString());
     }
 
     /// <summary>
@@ -346,7 +347,7 @@ public partial class WebHelper : IWebHelper
     {
         get
         {
-            var response = _httpContextAccessor.HttpContext.Response;
+            var response = _httpContextAccessor.HttpContext!.Response;
             //ASP.NET 4 style - return response.IsRequestBeingRedirected;
             int[] redirectionStatusCodes = [StatusCodes.Status301MovedPermanently, StatusCodes.Status302Found];
 
@@ -361,13 +362,13 @@ public partial class WebHelper : IWebHelper
     {
         get
         {
-            if (_httpContextAccessor.HttpContext.Items[NopHttpDefaults.IsPostBeingDoneRequestItem] == null)
+            if (_httpContextAccessor.HttpContext!.Items[NopHttpDefaults.IsPostBeingDoneRequestItem] == null)
                 return false;
 
-            return Convert.ToBoolean(_httpContextAccessor.HttpContext.Items[NopHttpDefaults.IsPostBeingDoneRequestItem]);
+            return Convert.ToBoolean(_httpContextAccessor.HttpContext!.Items[NopHttpDefaults.IsPostBeingDoneRequestItem]);
         }
 
-        set => _httpContextAccessor.HttpContext.Items[NopHttpDefaults.IsPostBeingDoneRequestItem] = value;
+        set => _httpContextAccessor.HttpContext!.Items[NopHttpDefaults.IsPostBeingDoneRequestItem] = value;
     }
 
     /// <summary>

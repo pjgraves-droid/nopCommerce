@@ -40,7 +40,7 @@ public partial class EmailSubscribedEvent
     /// </summary>
     /// <param name="obj">Object</param>
     /// <returns>Result</returns>
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (obj is null)
             return false;

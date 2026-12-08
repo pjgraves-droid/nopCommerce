@@ -35,5 +35,5 @@ public partial interface ITypeFinder
     /// Gets the assembly by it full name
     /// </summary>
     /// <returns>A list of assemblies</returns>
-    Assembly GetAssemblyByName(string assemblyFullName);
+    Assembly? GetAssemblyByName(string assemblyFullName);
 }

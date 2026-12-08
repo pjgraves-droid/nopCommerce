@@ -8,7 +8,7 @@ public partial class ScheduleTask : BaseEntity
     /// <summary>
     /// Gets or sets the name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets the run period (in seconds)
@@ -18,7 +18,7 @@ public partial class ScheduleTask : BaseEntity
     /// <summary>
     /// Gets or sets the type of appropriate IScheduleTask class
     /// </summary>
-    public string Type { get; set; }
+    public string? Type { get; set; }
 
     /// <summary>
     /// Gets or sets the datetime when task was enabled last time

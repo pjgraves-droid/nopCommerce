@@ -35,7 +35,7 @@ public partial class CustomerSettings : ISettings
     /// <summary>
     /// Gets or sets a username validation rule
     /// </summary>
-    public string UsernameValidationRule { get; set; }
+    public string? UsernameValidationRule { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether phone number will be validated (when registering or changing on the 'My Account' page)
@@ -50,7 +50,7 @@ public partial class CustomerSettings : ISettings
     /// <summary>
     /// Gets or sets a phone number validation rule
     /// </summary>
-    public string PhoneNumberValidationRule { get; set; }
+    public string? PhoneNumberValidationRule { get; set; }
 
     /// <summary>
     /// Default password format for customers
@@ -60,7 +60,7 @@ public partial class CustomerSettings : ISettings
     /// <summary>
     /// Gets or sets a customer password format (SHA1, MD5) when passwords are hashed (DO NOT edit in production environment)
     /// </summary>
-    public string HashedPasswordFormat { get; set; }
+    public string? HashedPasswordFormat { get; set; }
 
     /// <summary>
     /// Gets or sets a minimum password length

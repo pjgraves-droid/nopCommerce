@@ -18,7 +18,7 @@ public partial class ShippingOptionTypeConverter : TypeConverter
     /// <param name="context">Context</param>
     /// <param name="sourceType">Source type</param>
     /// <returns>Result</returns>
-    public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
+    public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
     {
         if (sourceType == typeof(string))
         {
@@ -35,7 +35,7 @@ public partial class ShippingOptionTypeConverter : TypeConverter
     /// <param name="culture">Culture</param>
     /// <param name="value">Value</param>
     /// <returns>Result</returns>
-    public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+    public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
     {
         if (value is not string)
             return base.ConvertFrom(context, culture, value);
@@ -45,13 +45,13 @@ public partial class ShippingOptionTypeConverter : TypeConverter
         if (string.IsNullOrEmpty(valueStr))
             return null;
 
-        ShippingOption shippingOption = null;
+        ShippingOption? shippingOption = null;
 
         try
         {
             using var tr = new StringReader(valueStr);
             var xmlS = new XmlSerializer(typeof(ShippingOption));
-            shippingOption = (ShippingOption)xmlS.Deserialize(tr);
+            shippingOption = (ShippingOption?)xmlS.Deserialize(tr);
         }
         catch
         {
@@ -69,7 +69,7 @@ public partial class ShippingOptionTypeConverter : TypeConverter
     /// <param name="value">Value</param>
     /// <param name="destinationType">Destination type</param>
     /// <returns>Result</returns>
-    public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+    public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
         if (destinationType != typeof(string))
             return base.ConvertTo(context, culture, value, destinationType);

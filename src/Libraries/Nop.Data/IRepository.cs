@@ -23,7 +23,7 @@ public partial interface IRepository<TEntity> where TEntity : BaseEntity
     /// A task that represents the asynchronous operation
     /// The task result contains the entity entry
     /// </returns>
-    Task<TEntity> GetByIdAsync(int? id, Func<ICacheKeyService, CacheKey> getCacheKey = null, bool includeDeleted = true, bool useShortTermCache = false);
+    Task<TEntity?> GetByIdAsync(int? id, Func<ICacheKeyService, CacheKey>? getCacheKey = null, bool includeDeleted = true, bool useShortTermCache = false);
 
     /// <summary>
     /// Get the entity entry
@@ -34,7 +34,7 @@ public partial interface IRepository<TEntity> where TEntity : BaseEntity
     /// <returns>
     /// The entity entry
     /// </returns>
-    TEntity GetById(int? id, Func<ICacheKeyService, CacheKey> getCacheKey = null, bool includeDeleted = true);
+    TEntity? GetById(int? id, Func<ICacheKeyService, CacheKey>? getCacheKey = null, bool includeDeleted = true);
 
     /// <summary>
     /// Get entity entries by identifiers
@@ -46,7 +46,7 @@ public partial interface IRepository<TEntity> where TEntity : BaseEntity
     /// A task that represents the asynchronous operation
     /// The task result contains the entity entries
     /// </returns>
-    Task<IList<TEntity>> GetByIdsAsync(IList<int> ids, Func<ICacheKeyService, CacheKey> getCacheKey = null, bool includeDeleted = true);
+    Task<IList<TEntity>> GetByIdsAsync(IList<int> ids, Func<ICacheKeyService, CacheKey>? getCacheKey = null, bool includeDeleted = true);
 
     /// <summary>
     /// Get all entity entries
@@ -58,8 +58,8 @@ public partial interface IRepository<TEntity> where TEntity : BaseEntity
     /// A task that represents the asynchronous operation
     /// The task result contains the entity entries
     /// </returns>
-    Task<IList<TEntity>> GetAllAsync(Func<IQueryable<TEntity>, IQueryable<TEntity>> func = null,
-        Func<ICacheKeyService, CacheKey> getCacheKey = null, bool includeDeleted = true);
+    Task<IList<TEntity>> GetAllAsync(Func<IQueryable<TEntity>, IQueryable<TEntity>>? func = null,
+        Func<ICacheKeyService, CacheKey>? getCacheKey = null, bool includeDeleted = true);
 
     /// <summary>
     /// Get all entity entries
@@ -71,8 +71,8 @@ public partial interface IRepository<TEntity> where TEntity : BaseEntity
     /// A task that represents the asynchronous operation
     /// The task result contains the entity entries
     /// </returns>
-    Task<IList<TEntity>> GetAllAsync(Func<IQueryable<TEntity>, Task<IQueryable<TEntity>>> func = null,
-        Func<ICacheKeyService, CacheKey> getCacheKey = null, bool includeDeleted = true);
+    Task<IList<TEntity>> GetAllAsync(Func<IQueryable<TEntity>, Task<IQueryable<TEntity>>>? func = null,
+        Func<ICacheKeyService, CacheKey>? getCacheKey = null, bool includeDeleted = true);
 
     /// <summary>
     /// Get all entity entries
@@ -81,8 +81,8 @@ public partial interface IRepository<TEntity> where TEntity : BaseEntity
     /// <param name="getCacheKey">Function to get a cache key; pass null to don't cache; return null from this function to use the default key</param>
     /// <param name="includeDeleted">Whether to include deleted items (applies only to <see cref="Nop.Core.Domain.Common.ISoftDeletedEntity"/> entities)</param>
     /// <returns>Entity entries</returns>
-    IList<TEntity> GetAll(Func<IQueryable<TEntity>, IQueryable<TEntity>> func = null,
-        Func<ICacheKeyService, CacheKey> getCacheKey = null, bool includeDeleted = true);
+    IList<TEntity> GetAll(Func<IQueryable<TEntity>, IQueryable<TEntity>>? func = null,
+        Func<ICacheKeyService, CacheKey>? getCacheKey = null, bool includeDeleted = true);
 
     /// <summary>
     /// Get all entity entries
@@ -109,7 +109,7 @@ public partial interface IRepository<TEntity> where TEntity : BaseEntity
     /// A task that represents the asynchronous operation
     /// The task result contains the paged list of entity entries
     /// </returns>
-    Task<IPagedList<TEntity>> GetAllPagedAsync(Func<IQueryable<TEntity>, IQueryable<TEntity>> func = null,
+    Task<IPagedList<TEntity>> GetAllPagedAsync(Func<IQueryable<TEntity>, IQueryable<TEntity>>? func = null,
         int pageIndex = 0, int pageSize = int.MaxValue, bool getOnlyTotalCount = false, bool includeDeleted = true);
 
     /// <summary>
@@ -124,7 +124,7 @@ public partial interface IRepository<TEntity> where TEntity : BaseEntity
     /// A task that represents the asynchronous operation
     /// The task result contains the paged list of entity entries
     /// </returns>
-    Task<IPagedList<TEntity>> GetAllPagedAsync(Func<IQueryable<TEntity>, Task<IQueryable<TEntity>>> func = null,
+    Task<IPagedList<TEntity>> GetAllPagedAsync(Func<IQueryable<TEntity>, Task<IQueryable<TEntity>>>? func = null,
         int pageIndex = 0, int pageSize = int.MaxValue, bool getOnlyTotalCount = false, bool includeDeleted = true);
 
     /// <summary>
@@ -244,7 +244,7 @@ public partial interface IRepository<TEntity> where TEntity : BaseEntity
     /// A task that represents the asynchronous operation
     /// The task result contains the copy of the passed entity entry
     /// </returns>
-    Task<TEntity> LoadOriginalCopyAsync(TEntity entity);
+    Task<TEntity?> LoadOriginalCopyAsync(TEntity entity);
 
     /// <summary>
     /// Truncates database table

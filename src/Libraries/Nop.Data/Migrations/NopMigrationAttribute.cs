@@ -116,19 +116,19 @@ public partial class NopMigrationAttribute : MigrationAttribute
         #region Fields
 
         protected long? _version;
-        protected string _description;
+        protected string? _description;
 
         #endregion
 
         /// <summary>
         /// Gets or sets the migration date time string to convert on version
         /// </summary>
-        public string DateTime { get; set; }
+        public string? DateTime { get; set; }
 
         /// <summary>
         /// nopCommerce full version
         /// </summary>
-        public string NopVersion { get; set; }
+        public string? NopVersion { get; set; }
 
         /// <summary>
         /// Gets or sets the update migration type
@@ -167,14 +167,14 @@ public partial class NopMigrationAttribute : MigrationAttribute
         /// <summary>
         /// Gets or sets the migration description
         /// </summary>
-        public virtual string Description
+        public virtual string? Description
         {
             get
             {
                 if (!string.IsNullOrEmpty(_description))
                     return _description;
 
-                string description = null;
+                string? description = null;
 
                 if (string.IsNullOrEmpty(NopVersion))
                     throw new NopException("One of the following properties must be initialized: either Description or NopVersion");

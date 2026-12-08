@@ -87,7 +87,7 @@ public partial class MySqlNopDataProvider : BaseDataProvider, INopDataProvider
 
             var command = connection.CreateCommand();
             command.CommandText = query;
-            command.Connection.Open();
+            command.Connection!.Open();
 
             command.ExecuteNonQuery();
         }
@@ -167,7 +167,7 @@ public partial class MySqlNopDataProvider : BaseDataProvider, INopDataProvider
     public virtual async Task<int?> GetTableIdentAsync<TEntity>() where TEntity : BaseEntity
     {
         using var currentConnection = CreateDataConnection();
-        var tableName = NopMappingSchema.GetEntityDescriptor(typeof(TEntity)).EntityName;
+        var tableName = NopMappingSchema.GetEntityDescriptor(typeof(TEntity))!.EntityName;
         var databaseName = currentConnection.Connection.Database;
 
         //we're using the DbConnection object until linq2db solve this issue https://github.com/linq2db/linq2db/issues/1987
@@ -215,7 +215,7 @@ public partial class MySqlNopDataProvider : BaseDataProvider, INopDataProvider
             return;
 
         using var currentConnection = CreateDataConnection();
-        var tableName = NopMappingSchema.GetEntityDescriptor(typeof(TEntity)).EntityName;
+        var tableName = NopMappingSchema.GetEntityDescriptor(typeof(TEntity))!.EntityName;
 
         await currentConnection.ExecuteAsync($"ALTER TABLE `{tableName}` AUTO_INCREMENT = {ident};");
     }

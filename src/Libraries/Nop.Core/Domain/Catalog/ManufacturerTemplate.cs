@@ -8,12 +8,12 @@ public partial class ManufacturerTemplate : BaseEntity
     /// <summary>
     /// Gets or sets the template name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets the view path
     /// </summary>
-    public string ViewPath { get; set; }
+    public string? ViewPath { get; set; }
 
     /// <summary>
     /// Gets or sets the display order

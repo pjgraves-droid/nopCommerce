@@ -25,12 +25,12 @@ public partial class AdminAreaSettings : ISettings
     /// <summary>
     /// A comma-separated list of available grid page sizes
     /// </summary>
-    public string GridPageSizes { get; set; }
+    public string? GridPageSizes { get; set; }
 
     /// <summary>
     /// Additional settings for rich editor
     /// </summary>
-    public string RichEditorAdditionalSettings { get; set; }
+    public string? RichEditorAdditionalSettings { get; set; }
 
     /// <summary>
     /// A value indicating whether to javascript is supported in rich editor
@@ -65,7 +65,7 @@ public partial class AdminAreaSettings : ISettings
     /// <summary>
     /// Gets or sets title of last news (admin area)
     /// </summary>
-    public string LastNewsTitleAdminArea { get; set; }
+    public string? LastNewsTitleAdminArea { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether to use IsoDateFormat in JSON results (used for avoiding issue with dates in grids)

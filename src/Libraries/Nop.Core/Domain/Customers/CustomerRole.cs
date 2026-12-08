@@ -8,7 +8,7 @@ public partial class CustomerRole : BaseEntity
     /// <summary>
     /// Gets or sets the customer role name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the customer role is marked as free shipping
@@ -33,7 +33,7 @@ public partial class CustomerRole : BaseEntity
     /// <summary>
     /// Gets or sets the customer role system name
     /// </summary>
-    public string SystemName { get; set; }
+    public string? SystemName { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the customers must change passwords after a specified time

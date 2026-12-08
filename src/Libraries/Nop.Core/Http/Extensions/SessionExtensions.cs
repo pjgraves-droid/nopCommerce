@@ -32,7 +32,7 @@ public static class SessionExtensions
     /// A task that represents the asynchronous operation
     /// The task result contains the value
     /// </returns>
-    public static async Task<T> GetAsync<T>(this ISession session, string key)
+    public static async Task<T?> GetAsync<T>(this ISession session, string key)
     {
         await LoadAsync(session);
         var value = session.GetString(key);

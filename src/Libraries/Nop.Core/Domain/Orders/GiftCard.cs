@@ -30,32 +30,32 @@ public partial class GiftCard : BaseEntity
     /// <summary>
     /// Gets or sets a gift card coupon code
     /// </summary>
-    public string GiftCardCouponCode { get; set; }
+    public string? GiftCardCouponCode { get; set; }
 
     /// <summary>
     /// Gets or sets a recipient name
     /// </summary>
-    public string RecipientName { get; set; }
+    public string? RecipientName { get; set; }
 
     /// <summary>
     /// Gets or sets a recipient email
     /// </summary>
-    public string RecipientEmail { get; set; }
+    public string? RecipientEmail { get; set; }
 
     /// <summary>
     /// Gets or sets a sender name
     /// </summary>
-    public string SenderName { get; set; }
+    public string? SenderName { get; set; }
 
     /// <summary>
     /// Gets or sets a sender email
     /// </summary>
-    public string SenderEmail { get; set; }
+    public string? SenderEmail { get; set; }
 
     /// <summary>
     /// Gets or sets a message
     /// </summary>
-    public string Message { get; set; }
+    public string? Message { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether recipient is notified

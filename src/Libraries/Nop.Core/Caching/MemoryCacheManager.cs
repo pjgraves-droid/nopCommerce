@@ -69,7 +69,7 @@ public partial class MemoryCacheManager : CacheKeyService, IStaticCacheManager
     /// <param name="value">The value of the entry being evicted.</param>
     /// <param name="reason">The <see cref="EvictionReason"/>.</param>
     /// <param name="state">The information that was passed when registering the callback.</param>
-    protected virtual void OnEviction(object key, object value, EvictionReason reason, object state)
+    protected virtual void OnEviction(object key, object? value, EvictionReason reason, object? state)
     {
         switch (reason)
         {
@@ -80,7 +80,7 @@ public partial class MemoryCacheManager : CacheKeyService, IStaticCacheManager
                 break;
             // if the entry was evicted by the cache itself, we remove the key
             default:
-                _keyManager.RemoveKey(key as string);
+                _keyManager.RemoveKey((string)key);
                 break;
         }
     }
@@ -116,7 +116,7 @@ public partial class MemoryCacheManager : CacheKeyService, IStaticCacheManager
     /// </returns>
     public async Task<T> GetAsync<T>(CacheKey key, Func<Task<T>> acquire)
     {
-        if ((key?.CacheTime ?? 0) <= 0)
+        if (key is null || key.CacheTime <= 0)
             return await acquire();
 
         var task = _memoryCache.GetOrCreate(
@@ -143,7 +143,7 @@ public partial class MemoryCacheManager : CacheKeyService, IStaticCacheManager
             await RemoveAsync(key);
 
             if (ex is NullReferenceException)
-                return default;
+                return default!;
 
             throw;
         }
@@ -159,7 +159,7 @@ public partial class MemoryCacheManager : CacheKeyService, IStaticCacheManager
     /// A task that represents the asynchronous operation
     /// The task result contains the cached value associated with the specified key, or the default value if none was found
     /// </returns>
-    public async Task<T> GetAsync<T>(CacheKey key, T defaultValue = default)
+    public async Task<T?> GetAsync<T>(CacheKey key, T? defaultValue = default)
     {
         var value = _memoryCache.Get<Lazy<Task<T>>>(key.Key)?.Value;
 
@@ -199,7 +199,7 @@ public partial class MemoryCacheManager : CacheKeyService, IStaticCacheManager
     /// A task that represents the asynchronous operation
     /// The task result contains the cached value associated with the specified key, or null if none was found
     /// </returns>
-    public async Task<object> GetAsync(CacheKey key)
+    public async Task<object?> GetAsync(CacheKey key)
     {
         var entry = _memoryCache.Get(key.Key);
         if (entry == null)
@@ -230,7 +230,7 @@ public partial class MemoryCacheManager : CacheKeyService, IStaticCacheManager
     /// <returns>A task that represents the asynchronous operation</returns>
     public Task SetAsync<T>(CacheKey key, T data)
     {
-        if (data != null && (key?.CacheTime ?? 0) > 0)
+        if (data != null && key is not null && key.CacheTime > 0)
             _memoryCache.Set(
                 key.Key,
                 new Lazy<Task<T>>(() => Task.FromResult(data), true),

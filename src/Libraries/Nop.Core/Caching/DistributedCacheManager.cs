@@ -108,7 +108,7 @@ public abstract class DistributedCacheManager : CacheKeyService, IStaticCacheMan
     /// </summary>
     /// <typeparam name="T">Type of cached item</typeparam>
     /// <param name="key">Cache key</param>
-    protected virtual async Task<(bool isSet, T item)> TryGetItemAsync<T>(string key)
+    protected virtual async Task<(bool isSet, T? item)> TryGetItemAsync<T>(string key)
     {
         var json = await _distributedCache.GetStringAsync(key);
 
@@ -163,7 +163,7 @@ public abstract class DistributedCacheManager : CacheKeyService, IStaticCacheMan
         if (_concurrentCollection.TryGetValue(key.Key, out var data))
             return (T)data;
 
-        var lazy = _ongoing.GetOrAdd(key.Key, _ => new(async () => await acquire(), true));
+        var lazy = _ongoing.GetOrAdd(key.Key, _ => new(async () => (await acquire())!, true));
         var setTask = Task.CompletedTask;
 
         try
@@ -185,9 +185,9 @@ public abstract class DistributedCacheManager : CacheKeyService, IStaticCacheMan
                     PrepareEntryOptions(key));
             }
 
-            SetLocal(key.Key, item);
+            SetLocal(key.Key, item!);
 
-            return item;
+            return item!;
         }
         finally
         {
@@ -210,7 +210,7 @@ public abstract class DistributedCacheManager : CacheKeyService, IStaticCacheMan
         return GetAsync(key, () => Task.FromResult(acquire()));
     }
 
-    public async Task<T> GetAsync<T>(CacheKey key, T defaultValue = default)
+    public async Task<T?> GetAsync<T>(CacheKey key, T? defaultValue = default)
     {
         var value = await _distributedCache.GetStringAsync(key.Key);
 
@@ -227,7 +227,7 @@ public abstract class DistributedCacheManager : CacheKeyService, IStaticCacheMan
     /// A task that represents the asynchronous operation
     /// The task result contains the cached value associated with the specified key, or null if none was found
     /// </returns>
-    public async Task<object> GetAsync(CacheKey key)
+    public async Task<object?> GetAsync(CacheKey key)
     {
         return await GetAsync<object>(key);
     }
@@ -240,7 +240,7 @@ public abstract class DistributedCacheManager : CacheKeyService, IStaticCacheMan
     /// <returns>A task that represents the asynchronous operation</returns>
     public async Task SetAsync<T>(CacheKey key, T data)
     {
-        if (data == null || (key?.CacheTime ?? 0) <= 0)
+        if (data == null || key is null || key.CacheTime <= 0)
             return;
 
         var lazy = new Lazy<Task<object>>(() => Task.FromResult(data as object), true);

@@ -46,7 +46,7 @@ public partial class ShippingSettings : ISettings
     /// <summary>
     /// Gets or sets Google map API key
     /// </summary>
-    public string GoogleMapsApiKey { get; set; }
+    public string? GoogleMapsApiKey { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the system should use warehouse location when requesting shipping rates

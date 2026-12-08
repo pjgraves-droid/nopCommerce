@@ -39,7 +39,7 @@ public partial interface IStaticCacheManager : IDisposable, ICacheKeyService
     /// A task that represents the asynchronous operation
     /// The task result contains the cached value associated with the specified key, or the default value if none was found
     /// </returns>
-    Task<T> GetAsync<T>(CacheKey key, T defaultValue = default);
+    Task<T?> GetAsync<T>(CacheKey key, T? defaultValue = default);
 
     /// <summary>
     /// Get a cached item as an <see cref="object"/> instance, or null on a cache miss.
@@ -49,7 +49,7 @@ public partial interface IStaticCacheManager : IDisposable, ICacheKeyService
     /// A task that represents the asynchronous operation
     /// The task result contains the cached value associated with the specified key, or null if none was found
     /// </returns>
-    Task<object> GetAsync(CacheKey key);
+    Task<object?> GetAsync(CacheKey key);
 
     /// <summary>
     /// Remove the value with the specified key from the cache

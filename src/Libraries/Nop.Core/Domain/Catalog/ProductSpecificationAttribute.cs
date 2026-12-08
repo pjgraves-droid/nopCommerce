@@ -25,7 +25,7 @@ public partial class ProductSpecificationAttribute : BaseEntity, ILocalizedEntit
     /// <summary>
     /// Gets or sets the custom value
     /// </summary>
-    public string CustomValue { get; set; }
+    public string? CustomValue { get; set; }
 
     /// <summary>
     /// Gets or sets whether the attribute can be filtered by

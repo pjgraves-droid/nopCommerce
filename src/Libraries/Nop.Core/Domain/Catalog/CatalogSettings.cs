@@ -72,7 +72,7 @@ public partial class CatalogSettings : ISettings
     /// <summary>
     /// Gets or sets a default view mode
     /// </summary>
-    public string DefaultViewMode { get; set; }
+    public string? DefaultViewMode { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether a category details page should include products from subcategories
@@ -102,7 +102,7 @@ public partial class CatalogSettings : ISettings
     /// <summary>
     /// Gets or sets a share code (e.g. ShareThis button code)
     /// </summary>
-    public string PageShareCode { get; set; }
+    public string? PageShareCode { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating product reviews must be approved
@@ -197,7 +197,7 @@ public partial class CatalogSettings : ISettings
     /// <summary>
     /// Gets or sets the available customer selectable page size options on the "New products" page
     /// </summary>
-    public string NewProductsPageSizeOptions { get; set; }
+    public string? NewProductsPageSizeOptions { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether "Compare products" feature is enabled
@@ -267,7 +267,7 @@ public partial class CatalogSettings : ISettings
     /// <summary>
     /// Gets or sets the available customer selectable page size options on the search products page
     /// </summary>
-    public string SearchPagePageSizeOptions { get; set; }
+    public string? SearchPagePageSizeOptions { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the price range filtering is enabled on search page
@@ -322,7 +322,7 @@ public partial class CatalogSettings : ISettings
     /// <summary>
     /// Gets or sets the available customer selectable page size options for 'products by tag'
     /// </summary>
-    public string ProductsByTagPageSizeOptions { get; set; }
+    public string? ProductsByTagPageSizeOptions { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the price range filtering is enabled on 'products by tag' page
@@ -437,7 +437,7 @@ public partial class CatalogSettings : ISettings
     /// <summary>
     /// Gets or sets the default value to use for Category page size options (for new categories)
     /// </summary>
-    public string DefaultCategoryPageSizeOptions { get; set; }
+    public string? DefaultCategoryPageSizeOptions { get; set; }
 
     /// <summary>
     /// Gets or sets the default value to use for Category page size (for new categories)
@@ -447,7 +447,7 @@ public partial class CatalogSettings : ISettings
     /// <summary>
     /// Gets or sets the default value to use for Manufacturer page size options (for new manufacturers)
     /// </summary>
-    public string DefaultManufacturerPageSizeOptions { get; set; }
+    public string? DefaultManufacturerPageSizeOptions { get; set; }
 
     /// <summary>
     /// Gets or sets the default value to use for Manufacturer page size (for new manufacturers)
@@ -593,7 +593,7 @@ public partial class CatalogSettings : ISettings
     /// <summary>
     /// Gets or sets an system name of active search provider
     /// </summary>
-    public string ActiveSearchProviderSystemName { get; set; }
+    public string? ActiveSearchProviderSystemName { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether standard search will be used when the search provider throws an exception

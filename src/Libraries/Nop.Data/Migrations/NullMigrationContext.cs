@@ -9,14 +9,14 @@ namespace Nop.Data.Migrations;
 /// </summary>
 public class NullMigrationContext : IMigrationContext
 {
-    public IServiceProvider ServiceProvider { get; set; }
+    public IServiceProvider? ServiceProvider { get; set; }
 
     public ICollection<IMigrationExpression> Expressions { get; set; } = new List<IMigrationExpression>();
 
-    public IQuerySchema QuerySchema { get; set; }
+    public IQuerySchema? QuerySchema { get; set; }
 #pragma warning disable 612
-    public IAssemblyCollection MigrationAssemblies { get; set; }
-    public object ApplicationContext { get; set; }
+    public IAssemblyCollection? MigrationAssemblies { get; set; }
+    public object? ApplicationContext { get; set; }
 #pragma warning restore 612
-    public string Connection { get; set; }
+    public string? Connection { get; set; }
 }

@@ -8,12 +8,12 @@ public partial class NewsComment : BaseEntity
     /// <summary>
     /// Gets or sets the comment title
     /// </summary>
-    public string CommentTitle { get; set; }
+    public string? CommentTitle { get; set; }
 
     /// <summary>
     /// Gets or sets the comment text
     /// </summary>
-    public string CommentText { get; set; }
+    public string? CommentText { get; set; }
 
     /// <summary>
     /// Gets or sets the news item identifier

@@ -65,12 +65,12 @@ public partial class Order : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the payment method system name
     /// </summary>
-    public string PaymentMethodSystemName { get; set; }
+    public string? PaymentMethodSystemName { get; set; }
 
     /// <summary>
     /// Gets or sets the customer currency code (at the moment of order placing)
     /// </summary>
-    public string CustomerCurrencyCode { get; set; }
+    public string? CustomerCurrencyCode { get; set; }
 
     /// <summary>
     /// Gets or sets the currency rate
@@ -85,7 +85,7 @@ public partial class Order : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the VAT number (the European Union Value Added Tax)
     /// </summary>
-    public string VatNumber { get; set; }
+    public string? VatNumber { get; set; }
 
     /// <summary>
     /// Gets or sets the order subtotal (include tax)
@@ -130,7 +130,7 @@ public partial class Order : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the tax rates
     /// </summary>
-    public string TaxRates { get; set; }
+    public string? TaxRates { get; set; }
 
     /// <summary>
     /// Gets or sets the order tax
@@ -160,12 +160,12 @@ public partial class Order : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the checkout attribute description
     /// </summary>
-    public string CheckoutAttributeDescription { get; set; }
+    public string? CheckoutAttributeDescription { get; set; }
 
     /// <summary>
     /// Gets or sets the checkout attributes in XML format
     /// </summary>
-    public string CheckoutAttributesXml { get; set; }
+    public string? CheckoutAttributesXml { get; set; }
 
     /// <summary>
     /// Gets or sets the customer language identifier
@@ -180,7 +180,7 @@ public partial class Order : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the customer IP address
     /// </summary>
-    public string CustomerIp { get; set; }
+    public string? CustomerIp { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether storing of credit card number is allowed
@@ -190,67 +190,67 @@ public partial class Order : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the card type
     /// </summary>
-    public string CardType { get; set; }
+    public string? CardType { get; set; }
 
     /// <summary>
     /// Gets or sets the card name
     /// </summary>
-    public string CardName { get; set; }
+    public string? CardName { get; set; }
 
     /// <summary>
     /// Gets or sets the card number
     /// </summary>
-    public string CardNumber { get; set; }
+    public string? CardNumber { get; set; }
 
     /// <summary>
     /// Gets or sets the masked credit card number
     /// </summary>
-    public string MaskedCreditCardNumber { get; set; }
+    public string? MaskedCreditCardNumber { get; set; }
 
     /// <summary>
     /// Gets or sets the card CVV2
     /// </summary>
-    public string CardCvv2 { get; set; }
+    public string? CardCvv2 { get; set; }
 
     /// <summary>
     /// Gets or sets the card expiration month
     /// </summary>
-    public string CardExpirationMonth { get; set; }
+    public string? CardExpirationMonth { get; set; }
 
     /// <summary>
     /// Gets or sets the card expiration year
     /// </summary>
-    public string CardExpirationYear { get; set; }
+    public string? CardExpirationYear { get; set; }
 
     /// <summary>
     /// Gets or sets the authorization transaction identifier
     /// </summary>
-    public string AuthorizationTransactionId { get; set; }
+    public string? AuthorizationTransactionId { get; set; }
 
     /// <summary>
     /// Gets or sets the authorization transaction code
     /// </summary>
-    public string AuthorizationTransactionCode { get; set; }
+    public string? AuthorizationTransactionCode { get; set; }
 
     /// <summary>
     /// Gets or sets the authorization transaction result
     /// </summary>
-    public string AuthorizationTransactionResult { get; set; }
+    public string? AuthorizationTransactionResult { get; set; }
 
     /// <summary>
     /// Gets or sets the capture transaction identifier
     /// </summary>
-    public string CaptureTransactionId { get; set; }
+    public string? CaptureTransactionId { get; set; }
 
     /// <summary>
     /// Gets or sets the capture transaction result
     /// </summary>
-    public string CaptureTransactionResult { get; set; }
+    public string? CaptureTransactionResult { get; set; }
 
     /// <summary>
     /// Gets or sets the subscription transaction identifier
     /// </summary>
-    public string SubscriptionTransactionId { get; set; }
+    public string? SubscriptionTransactionId { get; set; }
 
     /// <summary>
     /// Gets or sets the paid date and time
@@ -260,17 +260,17 @@ public partial class Order : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the shipping method
     /// </summary>
-    public string ShippingMethod { get; set; }
+    public string? ShippingMethod { get; set; }
 
     /// <summary>
     /// Gets or sets the shipping rate computation method identifier or the pickup point provider identifier (if PickupInStore is true)
     /// </summary>
-    public string ShippingRateComputationMethodSystemName { get; set; }
+    public string? ShippingRateComputationMethodSystemName { get; set; }
 
     /// <summary>
     /// Gets or sets the serialized CustomValues (values from ProcessPaymentRequest)
     /// </summary>
-    public string CustomValuesXml { get; set; }
+    public string? CustomValuesXml { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the entity has been deleted
@@ -285,7 +285,7 @@ public partial class Order : BaseEntity, ISoftDeletedEntity
     /// <summary>
     /// Gets or sets the custom order number without prefix
     /// </summary>
-    public string CustomOrderNumber { get; set; }
+    public string? CustomOrderNumber { get; set; }
 
     /// <summary>
     /// Gets or sets the reward points history record (spent by a customer when placing this order)

@@ -74,7 +74,7 @@ public partial class FluentMigratorMetadataReader : IMetadataReader
             return new TableAttribute() { Schema = entityDescriptor.SchemaName, Name = entityDescriptor.EntityName };
         });
 
-        return [attribute];
+        return [attribute!];
     }
 
     /// <summary>
@@ -156,7 +156,7 @@ public partial class FluentMigratorMetadataReader : IMetadataReader
 
     #region Properties
 
-    protected static ConcurrentDictionary<(Type, MemberInfo), MappingAttribute> Types { get; } = new ConcurrentDictionary<(Type, MemberInfo), MappingAttribute>();
+    protected static ConcurrentDictionary<(Type, MemberInfo?), MappingAttribute?> Types { get; } = new ConcurrentDictionary<(Type, MemberInfo?), MappingAttribute?>();
 
     #endregion
 }

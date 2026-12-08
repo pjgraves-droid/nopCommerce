@@ -8,52 +8,52 @@ public partial class PickupPoint
     /// <summary>
     /// Gets or sets an identifier
     /// </summary>
-    public string Id { get; set; }
+    public string? Id { get; set; }
 
     /// <summary>
     /// Gets or sets a name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets a description
     /// </summary>
-    public string Description { get; set; }
+    public string? Description { get; set; }
 
     /// <summary>
     /// Gets or sets a system name of the pickup point provider
     /// </summary>
-    public string ProviderSystemName { get; set; }
+    public string? ProviderSystemName { get; set; }
 
     /// <summary>
     /// Gets or sets an address
     /// </summary>
-    public string Address { get; set; }
+    public string? Address { get; set; }
 
     /// <summary>
     /// Gets or sets a city
     /// </summary>
-    public string City { get; set; }
+    public string? City { get; set; }
 
     /// <summary>
     /// Gets or sets a county
     /// </summary>
-    public string County { get; set; }
+    public string? County { get; set; }
 
     /// <summary>
     /// Gets or sets a state abbreviation
     /// </summary>
-    public string StateAbbreviation { get; set; }
+    public string? StateAbbreviation { get; set; }
 
     /// <summary>
     /// Gets or sets a two-letter ISO country code
     /// </summary>
-    public string CountryCode { get; set; }
+    public string? CountryCode { get; set; }
 
     /// <summary>
     /// Gets or sets a zip postal code
     /// </summary>
-    public string ZipPostalCode { get; set; }
+    public string? ZipPostalCode { get; set; }
 
     /// <summary>
     /// Gets or sets a latitude
@@ -73,7 +73,7 @@ public partial class PickupPoint
     /// <summary>
     /// Gets or sets an opening hours
     /// </summary>
-    public string OpeningHours { get; set; }
+    public string? OpeningHours { get; set; }
 
     /// <summary>
     /// Gets or sets the display order

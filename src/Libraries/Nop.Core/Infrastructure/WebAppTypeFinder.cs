@@ -32,7 +32,7 @@ public partial class WebAppTypeFinder : ITypeFinder
 
     public WebAppTypeFinder()
     {
-        _fileProvider = CommonHelper.DefaultFileProvider;
+        _fileProvider = CommonHelper.DefaultFileProvider!;
     }
 
     static WebAppTypeFinder()
@@ -44,7 +44,7 @@ public partial class WebAppTypeFinder : ITypeFinder
 
     #region Utilities
 
-    private static void OnAssemblyLoad(object sender, AssemblyLoadEventArgs args)
+    private static void OnAssemblyLoad(object? sender, AssemblyLoadEventArgs args)
     {
         var assembly = args.LoadedAssembly;
 
@@ -110,7 +110,7 @@ public partial class WebAppTypeFinder : ITypeFinder
         {
             foreach (var a in assemblies)
             {
-                Type[] types = null;
+                Type[]? types = null;
                 try
                 {
                     types = a.GetTypes();
@@ -147,7 +147,7 @@ public partial class WebAppTypeFinder : ITypeFinder
 
             if (ex.LoaderExceptions.Any())
                 msg = ex.LoaderExceptions.Where(e => e != null)
-                    .Aggregate(msg, (current, e) => $"{current}{e.Message + Environment.NewLine}");
+                    .Aggregate(msg, (current, e) => $"{current}{e!.Message + Environment.NewLine}");
 
             var fail = new Exception(msg, ex);
             Debug.WriteLine(fail.Message, fail);
@@ -209,7 +209,8 @@ public partial class WebAppTypeFinder : ITypeFinder
                             assembly = Assembly.LoadFrom(dllPath);
                         }
 
-                        _assemblies.TryAdd(assembly.FullName, assembly);
+                        if (assembly.FullName is not null)
+                            _assemblies.TryAdd(assembly.FullName, assembly);
                     }
                     catch (BadImageFormatException ex)
                     {
@@ -264,7 +265,7 @@ public partial class WebAppTypeFinder : ITypeFinder
     /// Gets the assembly by it full name
     /// </summary>
     /// <returns>A list of assemblies</returns>
-    public virtual Assembly GetAssemblyByName(string assemblyFullName)
+    public virtual Assembly? GetAssemblyByName(string assemblyFullName)
     {
         if (!_loaded)
             InitData();

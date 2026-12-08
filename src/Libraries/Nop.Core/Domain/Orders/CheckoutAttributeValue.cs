@@ -10,7 +10,7 @@ public partial class CheckoutAttributeValue : BaseAttributeValue
     /// <summary>
     /// Gets or sets the color RGB value (used with "Color squares" attribute type)
     /// </summary>
-    public string ColorSquaresRgb { get; set; }
+    public string? ColorSquaresRgb { get; set; }
 
     /// <summary>
     /// Gets or sets the price adjustment

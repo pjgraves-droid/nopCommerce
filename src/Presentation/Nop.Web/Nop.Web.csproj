@@ -94,7 +94,7 @@
       Server garbage collection should be the fastest option for more than two processors.
       
       More details about GC you can see here: https://docs.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals-->
-    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
     <!--In workstation or server garbage collection, you can enable concurrent garbage collection,
       which enables threads to run concurrently with a dedicated thread that performs the garbage
       collection for most of the duration of the collection.

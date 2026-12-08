@@ -19,13 +19,13 @@ public partial class NopEngine : IEngine
     /// Get IServiceProvider
     /// </summary>
     /// <returns>IServiceProvider</returns>
-    protected virtual IServiceProvider GetServiceProvider(IServiceScope scope = null)
+    protected virtual IServiceProvider GetServiceProvider(IServiceScope? scope = null)
     {
         if (scope == null)
         {
             var accessor = ServiceProvider?.GetService<IHttpContextAccessor>();
             var context = accessor?.HttpContext;
-            return context?.RequestServices ?? ServiceProvider;
+            return context?.RequestServices ?? ServiceProvider!;
         }
         return scope.ServiceProvider;
     }
@@ -43,8 +43,8 @@ public partial class NopEngine : IEngine
         //we startup this interface even for not installed plugins. 
         //otherwise, DbContext initializers won't run and a plugin installation won't work
         var instances = startupTasks
-            .Select(startupTask => (IStartupTask)Activator.CreateInstance(startupTask))
-            .Where(startupTask => startupTask != null)
+            .Select(startupTask => (IStartupTask?)Activator.CreateInstance(startupTask))
+            .OfType<IStartupTask>()
             .OrderBy(startupTask => startupTask.Order);
 
         //execute tasks
@@ -63,8 +63,8 @@ public partial class NopEngine : IEngine
 
         //create and sort instances of mapper configurations
         var instances = mapperConfigurations
-            .Select(mapperConfiguration => (IOrderedMapperProfile)Activator.CreateInstance(mapperConfiguration))
-            .Where(mapperConfiguration => mapperConfiguration != null)
+            .Select(mapperConfiguration => (IOrderedMapperProfile?)Activator.CreateInstance(mapperConfiguration))
+            .OfType<IOrderedMapperProfile>()
             .OrderBy(mapperConfiguration => mapperConfiguration.Order);
 
         //create AutoMapper configuration
@@ -78,7 +78,7 @@ public partial class NopEngine : IEngine
         AutoMapperConfiguration.Init(config);
     }
 
-    protected virtual Assembly CurrentDomain_AssemblyResolve(object sender, ResolveEventArgs args)
+    protected virtual Assembly? CurrentDomain_AssemblyResolve(object? sender, ResolveEventArgs args)
     {
         var assemblyFullName = args.Name;
 
@@ -113,8 +113,8 @@ public partial class NopEngine : IEngine
 
         //create and sort instances of startup configurations
         var instances = startupConfigurations
-            .Select(startup => (INopStartup)Activator.CreateInstance(startup))
-            .Where(startup => startup != null)
+            .Select(startup => (INopStartup?)Activator.CreateInstance(startup))
+            .OfType<INopStartup>()
             .OrderBy(startup => startup.Order);
 
         //configure services
@@ -147,8 +147,8 @@ public partial class NopEngine : IEngine
 
         //create and sort instances of startup configurations
         var instances = startupConfigurations
-            .Select(startup => (INopStartup)Activator.CreateInstance(startup))
-            .Where(startup => startup != null)
+            .Select(startup => (INopStartup?)Activator.CreateInstance(startup))
+            .OfType<INopStartup>()
             .OrderBy(startup => startup.Order);
 
         //configure request pipeline
@@ -162,9 +162,9 @@ public partial class NopEngine : IEngine
     /// <param name="scope">Scope</param>
     /// <typeparam name="T">Type of resolved service</typeparam>
     /// <returns>Resolved service</returns>
-    public virtual T Resolve<T>(IServiceScope scope = null) where T : class
+    public virtual T Resolve<T>(IServiceScope? scope = null) where T : class
     {
-        return (T)Resolve(typeof(T), scope);
+        return (T)Resolve(typeof(T), scope)!;
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public partial class NopEngine : IEngine
     /// <param name="type">Type of resolved service</param>
     /// <param name="scope">Scope</param>
     /// <returns>Resolved service</returns>
-    public virtual object Resolve(Type type, IServiceScope scope = null)
+    public virtual object? Resolve(Type type, IServiceScope? scope = null)
     {
         return GetServiceProvider(scope)?.GetService(type);
     }
@@ -195,7 +195,7 @@ public partial class NopEngine : IEngine
     /// <returns>Resolved service</returns>
     public virtual object ResolveUnregistered(Type type)
     {
-        Exception innerException = null;
+        Exception? innerException = null;
         foreach (var constructor in type.GetConstructors())
             try
             {
@@ -207,7 +207,7 @@ public partial class NopEngine : IEngine
                 });
 
                 //all is ok, so create instance
-                return Activator.CreateInstance(type, parameters.ToArray());
+                return Activator.CreateInstance(type, parameters.ToArray())!;
             }
             catch (Exception ex)
             {
@@ -224,7 +224,7 @@ public partial class NopEngine : IEngine
     /// <summary>
     /// Service provider
     /// </summary>
-    public virtual IServiceProvider ServiceProvider { get; protected set; }
+    public virtual IServiceProvider? ServiceProvider { get; protected set; }
 
     #endregion
 }

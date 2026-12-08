@@ -23,7 +23,7 @@ public partial class ForumTopic : BaseEntity
     /// <summary>
     /// Gets or sets the subject
     /// </summary>
-    public string Subject { get; set; }
+    public string? Subject { get; set; }
 
     /// <summary>
     /// Gets or sets the number of posts

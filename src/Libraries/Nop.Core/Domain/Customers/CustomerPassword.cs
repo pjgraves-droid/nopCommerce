@@ -18,7 +18,7 @@ public partial class CustomerPassword : BaseEntity
     /// <summary>
     /// Gets or sets the password
     /// </summary>
-    public string Password { get; set; }
+    public string? Password { get; set; }
 
     /// <summary>
     /// Gets or sets the password format identifier
@@ -28,7 +28,7 @@ public partial class CustomerPassword : BaseEntity
     /// <summary>
     /// Gets or sets the password salt
     /// </summary>
-    public string PasswordSalt { get; set; }
+    public string? PasswordSalt { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time of entity creation

@@ -13,7 +13,7 @@ public partial class NewsLetterSubscription : BaseEntity
     /// <summary>
     /// Gets or sets the subscriber email
     /// </summary>
-    public string Email { get; set; }
+    public string? Email { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether subscription is active

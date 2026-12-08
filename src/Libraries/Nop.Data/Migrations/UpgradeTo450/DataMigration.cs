@@ -82,7 +82,7 @@ public class DataMigration : Migration
             _dataProvider.InsertEntity(
                 new PermissionRecordCustomerRoleMapping
                 {
-                    CustomerRoleId = adminRole.Id,
+                    CustomerRoleId = adminRole!.Id,
                     PermissionRecordId = salesSummaryReportPermission.Id
                 }
             );
@@ -118,7 +118,7 @@ public class DataMigration : Migration
             _dataProvider.InsertEntity(
                 new PermissionRecordCustomerRoleMapping
                 {
-                    CustomerRoleId = adminRole.Id,
+                    CustomerRoleId = adminRole!.Id,
                     PermissionRecordId = manageConnectionStringPermission.Id
                 }
             );

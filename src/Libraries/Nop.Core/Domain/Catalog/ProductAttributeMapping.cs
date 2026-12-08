@@ -20,7 +20,7 @@ public partial class ProductAttributeMapping : BaseEntity, ILocalizedEntity
     /// <summary>
     /// Gets or sets a value a text prompt
     /// </summary>
-    public string TextPrompt { get; set; }
+    public string? TextPrompt { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the entity is required
@@ -52,7 +52,7 @@ public partial class ProductAttributeMapping : BaseEntity, ILocalizedEntity
     /// <summary>
     /// Gets or sets the validation rule for file allowed extensions (for file upload)
     /// </summary>
-    public string ValidationFileAllowedExtensions { get; set; }
+    public string? ValidationFileAllowedExtensions { get; set; }
 
     /// <summary>
     /// Gets or sets the validation rule for file maximum size in kilobytes (for file upload)
@@ -62,7 +62,7 @@ public partial class ProductAttributeMapping : BaseEntity, ILocalizedEntity
     /// <summary>
     /// Gets or sets the default value (for textbox and multiline textbox)
     /// </summary>
-    public string DefaultValue { get; set; }
+    public string? DefaultValue { get; set; }
 
     /// <summary>
     /// Gets or sets a condition (depending on other attribute) when this attribute should be enabled (visible).
@@ -70,7 +70,7 @@ public partial class ProductAttributeMapping : BaseEntity, ILocalizedEntity
     /// Conditional attributes that only appear if a previous attribute is selected, such as having an option 
     /// for personalizing clothing with a name and only providing the text input box if the "Personalize" radio button is checked.
     /// </summary>
-    public string ConditionAttributeXml { get; set; }
+    public string? ConditionAttributeXml { get; set; }
 
     /// <summary>
     /// Gets the attribute control type

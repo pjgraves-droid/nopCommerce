@@ -13,7 +13,7 @@ public partial class DiscountRequirement : BaseEntity
     /// <summary>
     /// Gets or sets the discount requirement rule system name
     /// </summary>
-    public string DiscountRequirementRuleSystemName { get; set; }
+    public string? DiscountRequirementRuleSystemName { get; set; }
 
     /// <summary>
     /// Gets or sets the parent requirement identifier
