@@ -28,6 +28,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\Plugins\Nop.Plugin.Tax.Avalara\AvalaraTaxDefaults.cs" Link="Nop.Plugin.Tests\Tax\Avalara\AvalaraTaxDefaults.cs" />
+    <Compile Include="..\..\Plugins\Nop.Plugin.Tax.Avalara\Controllers\AddressValidationController.cs" Link="Nop.Plugin.Tests\Tax\Avalara\AddressValidationController.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Update="Connections.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
