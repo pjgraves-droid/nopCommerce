@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.ComponentModel;
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
@@ -104,7 +105,8 @@ public partial class CommonHelper
     /// <param name="maxLength">Maximum length</param>
     /// <param name="postfix">A string to add to the end if the original string was shorten</param>
     /// <returns>Input string if its length is OK; otherwise, truncated input string</returns>
-    public static string EnsureMaximumLength(string str, int maxLength, string postfix = null)
+    [return: NotNullIfNotNull(nameof(str))]
+    public static string? EnsureMaximumLength(string? str, int maxLength, string? postfix = null)
     {
         if (string.IsNullOrEmpty(str))
             return str;
@@ -182,7 +184,7 @@ public partial class CommonHelper
     /// <param name="instance">The object whose property to set.</param>
     /// <param name="propertyName">The name of the property to set.</param>
     /// <param name="value">The value to set the property to.</param>
-    public static void SetProperty(object instance, string propertyName, object value)
+    public static void SetProperty(object instance, string propertyName, object? value)
     {
         ArgumentNullException.ThrowIfNull(instance);
         ArgumentNullException.ThrowIfNull(propertyName);
@@ -204,7 +206,7 @@ public partial class CommonHelper
     /// <param name="value">The value to convert.</param>
     /// <param name="destinationType">The type to convert the value to.</param>
     /// <returns>The converted value.</returns>
-    public static object To(object value, Type destinationType)
+    public static object? To(object? value, Type destinationType)
     {
         return To(value, destinationType, CultureInfo.InvariantCulture);
     }
@@ -216,7 +218,7 @@ public partial class CommonHelper
     /// <param name="destinationType">The type to convert the value to.</param>
     /// <param name="culture">Culture</param>
     /// <returns>The converted value.</returns>
-    public static object To(object value, Type destinationType, CultureInfo culture)
+    public static object? To(object? value, Type destinationType, CultureInfo culture)
     {
         if (value == null)
             return null;
@@ -249,7 +251,7 @@ public partial class CommonHelper
     public static T To<T>(object value)
     {
         //return (T)Convert.ChangeType(value, typeof(T), CultureInfo.InvariantCulture);
-        return (T)To(value, typeof(T));
+        return (T)To(value, typeof(T))!;
     }
 
     /// <summary>
@@ -316,7 +318,7 @@ public partial class CommonHelper
     /// <summary>
     /// Gets or sets the default file provider
     /// </summary>
-    public static INopFileProvider DefaultFileProvider { get; set; }
+    public static INopFileProvider? DefaultFileProvider { get; set; }
 
     #endregion
 }

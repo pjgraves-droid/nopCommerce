@@ -25,7 +25,7 @@ public partial class CurrencySettings : ISettings
     /// <summary>
     /// Active exchange rate provider system name (of a plugin)
     /// </summary>
-    public string ActiveExchangeRateProviderSystemName { get; set; }
+    public string? ActiveExchangeRateProviderSystemName { get; set; }
 
     /// <summary>
     /// A value indicating whether to enable automatic currency rate updates

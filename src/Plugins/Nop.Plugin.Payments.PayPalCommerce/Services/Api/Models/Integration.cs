@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,19 +12,19 @@ public class Integration
     /// <summary>
     /// Gets or sets the type of integration between the partner and the seller.
     /// </summary>
-    [JsonProperty(PropertyName = "integration_type")]
+    [JsonPropertyName("integration_type")]
     public string IntegrationType { get; set; }
 
     /// <summary>
     /// Gets or sets the integration method that the partner uses to integrate with PayPal APIs.
     /// </summary>
-    [JsonProperty(PropertyName = "integration_method")]
+    [JsonPropertyName("integration_method")]
     public string IntegrationMethod { get; set; }
 
     /// <summary>
     /// Gets or sets the integration status.
     /// </summary>
-    [JsonProperty(PropertyName = "status")]
+    [JsonPropertyName("status")]
     public string Status { get; set; }
 
     #endregion

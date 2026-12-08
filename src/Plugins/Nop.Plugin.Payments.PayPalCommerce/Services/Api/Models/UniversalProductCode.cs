@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,13 +12,13 @@ public class UniversalProductCode
     /// <summary>
     /// Gets or sets the Universal Product Code type.
     /// </summary>
-    [JsonProperty(PropertyName = "type")]
+    [JsonPropertyName("type")]
     public string Type { get; set; }
 
     /// <summary>
     /// Gets or sets the UPC product code of the item.
     /// </summary>
-    [JsonProperty(PropertyName = "code")]
+    [JsonPropertyName("code")]
     public string Code { get; set; }
 
     #endregion

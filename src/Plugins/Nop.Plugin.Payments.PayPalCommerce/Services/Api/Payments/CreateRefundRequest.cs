@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Payments;
@@ -20,7 +20,7 @@ public class CreateRefundRequest : Refund, IAuthorizedRequest
     /// <summary>
     /// Gets or sets the additional payment instructions to be consider during refund payment processing. This object is only applicable to merchants that have been enabled for PayPal Commerce Platform for Marketplaces and Platforms capability.
     /// </summary>
-    [JsonProperty(PropertyName = "payment_instruction")]
+    [JsonPropertyName("payment_instruction")]
     public PaymentInstruction PaymentInstruction { get; set; }
 
     /// <summary>

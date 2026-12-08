@@ -10,12 +10,12 @@ public static class AutoMapperConfiguration
     /// <summary>
     /// Mapper
     /// </summary>
-    public static IMapper Mapper { get; private set; }
+    public static IMapper? Mapper { get; private set; }
 
     /// <summary>
     /// Mapper configuration
     /// </summary>
-    public static MapperConfiguration MapperConfiguration { get; private set; }
+    public static MapperConfiguration? MapperConfiguration { get; private set; }
 
     /// <summary>
     /// Initialize mapper

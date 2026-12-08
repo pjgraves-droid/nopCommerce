@@ -13,17 +13,17 @@ public partial class GenericAttribute : BaseEntity
     /// <summary>
     /// Gets or sets the key group
     /// </summary>
-    public string KeyGroup { get; set; }
+    public string? KeyGroup { get; set; }
 
     /// <summary>
     /// Gets or sets the key
     /// </summary>
-    public string Key { get; set; }
+    public string? Key { get; set; }
 
     /// <summary>
     /// Gets or sets the value
     /// </summary>
-    public string Value { get; set; }
+    public string? Value { get; set; }
 
     /// <summary>
     /// Gets or sets the store identifier

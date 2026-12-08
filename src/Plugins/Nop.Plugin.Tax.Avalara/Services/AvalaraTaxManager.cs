@@ -1,7 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
 using Avalara.AvaTax.RestClient;
-using Newtonsoft.Json;
 using Nop.Core;
 using Nop.Core.Caching;
 using Nop.Core.Domain.Common;
@@ -1771,7 +1770,7 @@ public class AvalaraTaxManager : IDisposable
             await _logger.InformationAsync($"{AvalaraTaxDefaults.SystemName} webhook request info. {stringBuilder}");
 
             //get webhook message
-            var message = JsonConvert.DeserializeObject<HSClassificationModel>(requestContent);
+            var message = System.Text.Json.JsonSerializer.Deserialize<HSClassificationModel>(requestContent, AvalaraTaxDefaults.JsonSerializerOptions);
             if (!string.IsNullOrEmpty(message.HsCode))
             {
                 var itemClassification = await _itemClassificationService.GetItemClassificationByRequestIdAsync(message.Id);

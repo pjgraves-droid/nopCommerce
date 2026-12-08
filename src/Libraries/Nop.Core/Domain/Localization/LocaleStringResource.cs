@@ -13,10 +13,10 @@ public partial class LocaleStringResource : BaseEntity
     /// <summary>
     /// Gets or sets the resource name
     /// </summary>
-    public string ResourceName { get; set; }
+    public string? ResourceName { get; set; }
 
     /// <summary>
     /// Gets or sets the resource value
     /// </summary>
-    public string ResourceValue { get; set; }
+    public string? ResourceValue { get; set; }
 }

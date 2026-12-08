@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,13 +12,13 @@ public class AuthenticationResult
     /// <summary>
     /// Gets or sets the liability shift.
     /// </summary>
-    [JsonProperty(PropertyName = "liability_shift")]
+    [JsonPropertyName("liability_shift")]
     public string LiabilityShift { get; set; }
 
     /// <summary>
     /// Gets or sets the results of 3D Secure Authentication.
     /// </summary>
-    [JsonProperty(PropertyName = "three_d_secure")]
+    [JsonPropertyName("three_d_secure")]
     public AuthenticationResult3DS ThreeDSecure { get; set; }
 
     #endregion

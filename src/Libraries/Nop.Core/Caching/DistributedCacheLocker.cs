@@ -64,7 +64,7 @@ public partial class DistributedCacheLocker : ILocker
     /// <param name="action">Asynchronous background task to be performed</param>
     /// <param name="cancellationTokenSource">A CancellationTokenSource for manually canceling the task</param>
     /// <returns>A task that resolves true if lock was acquired and action was performed; otherwise false</returns>
-    public async Task RunWithHeartbeatAsync(string key, TimeSpan expirationTime, TimeSpan heartbeatInterval, Func<CancellationToken, Task> action, CancellationTokenSource cancellationTokenSource = default)
+    public async Task RunWithHeartbeatAsync(string key, TimeSpan expirationTime, TimeSpan heartbeatInterval, Func<CancellationToken, Task> action, CancellationTokenSource? cancellationTokenSource = default)
     {
         if (!string.IsNullOrEmpty(await _distributedCache.GetStringAsync(key)))
             return;

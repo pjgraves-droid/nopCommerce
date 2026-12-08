@@ -18,12 +18,12 @@ public partial class ForumPost : BaseEntity
     /// <summary>
     /// Gets or sets the text
     /// </summary>
-    public string Text { get; set; }
+    public string? Text { get; set; }
 
     /// <summary>
     /// Gets or sets the IP address
     /// </summary>
-    public string IPAddress { get; set; }
+    public string? IPAddress { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time of instance creation

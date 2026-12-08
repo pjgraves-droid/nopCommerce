@@ -12,7 +12,7 @@ public partial class AppSettingsHelper
 {
     #region Fields
 
-    protected static Dictionary<string, int> _configurationOrder;
+    protected static Dictionary<string, int>? _configurationOrder;
 
     #endregion
 

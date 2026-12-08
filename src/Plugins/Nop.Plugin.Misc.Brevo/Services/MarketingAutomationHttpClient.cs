@@ -1,6 +1,6 @@
 ﻿using System.Text;
 using Microsoft.Net.Http.Headers;
-using Newtonsoft.Json;
+using System.Text.Json;
 using Nop.Core;
 using Nop.Plugin.Misc.Brevo.MarketingAutomation;
 
@@ -48,7 +48,7 @@ public class MarketingAutomationHttpClient
     {
         try
         {
-            var requestString = JsonConvert.SerializeObject(request);
+            var requestString = JsonSerializer.Serialize(request, request.GetType(), BrevoDefaults.JsonSerializerOptions);
             var requestContent = new StringContent(requestString, Encoding.Default, MimeTypes.ApplicationJson);
             var requestMessage = new HttpRequestMessage(new HttpMethod(request.Method), request.Path) { Content = requestContent };
             var httpResponse = await _httpClient.SendAsync(requestMessage);

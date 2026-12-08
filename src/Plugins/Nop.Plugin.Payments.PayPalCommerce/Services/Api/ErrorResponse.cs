@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api;
@@ -13,31 +13,31 @@ public class ErrorResponse : IApiResponse
     /// <summary>
     /// Gets or sets the name
     /// </summary>
-    [JsonProperty(PropertyName = "name")]
+    [JsonPropertyName("name")]
     public string Name { get; set; }
 
     /// <summary>
     /// Gets or sets the message
     /// </summary>
-    [JsonProperty(PropertyName = "message")]
+    [JsonPropertyName("message")]
     public string Message { get; set; }
 
     /// <summary>
     /// Gets or sets the debug id
     /// </summary>
-    [JsonProperty(PropertyName = "debug_id")]
+    [JsonPropertyName("debug_id")]
     public string DebugId { get; set; }
 
     /// <summary>
     /// Gets or sets the details
     /// </summary>
-    [JsonProperty(PropertyName = "details")]
+    [JsonPropertyName("details")]
     public List<ErrorDetail> Details { get; set; }
 
     /// <summary>
     /// Gets or sets the links
     /// </summary>
-    [JsonProperty(PropertyName = "links")]
+    [JsonPropertyName("links")]
     public List<Link> Links { get; set; }
 
     #endregion
@@ -52,31 +52,31 @@ public class ErrorResponse : IApiResponse
         /// <summary>
         /// Gets or sets the field
         /// </summary>
-        [JsonProperty(PropertyName = "field")]
+        [JsonPropertyName("field")]
         public string Field { get; set; }
 
         /// <summary>
         /// Gets or sets the value
         /// </summary>
-        [JsonProperty(PropertyName = "value")]
+        [JsonPropertyName("value")]
         public string Value { get; set; }
 
         /// <summary>
         /// Gets or sets the location
         /// </summary>
-        [JsonProperty(PropertyName = "location")]
+        [JsonPropertyName("location")]
         public string Location { get; set; }
 
         /// <summary>
         /// Gets or sets the issue
         /// </summary>
-        [JsonProperty(PropertyName = "issue")]
+        [JsonPropertyName("issue")]
         public string Issue { get; set; }
 
         /// <summary>
         /// Gets or sets the description
         /// </summary>
-        [JsonProperty(PropertyName = "description")]
+        [JsonPropertyName("description")]
         public string Description { get; set; }
     }
 

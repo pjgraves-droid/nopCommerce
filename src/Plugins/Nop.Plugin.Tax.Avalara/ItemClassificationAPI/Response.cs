@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Tax.Avalara.ItemClassificationAPI;
 
@@ -12,7 +12,7 @@ public class Response
     /// <summary>
     /// Gets or sets the information about error
     /// </summary>
-    [JsonProperty(PropertyName = "error")]
+    [JsonPropertyName("error")]
     public ErrorInfo Error { get; set; }
 
     #endregion
@@ -27,19 +27,19 @@ public class Response
         /// <summary>
         /// Gets or sets the type of error that occurred
         /// </summary>
-        [JsonProperty(PropertyName = "code")]
+        [JsonPropertyName("code")]
         public string Code { get; set; }
 
         /// <summary>
         /// Gets or sets the short one-line message to summaryize what went wrong
         /// </summary>
-        [JsonProperty(PropertyName = "message")]
+        [JsonPropertyName("message")]
         public string Message { get; set; }
 
         /// <summary>
         /// Gets or sets an array of detailed error messages
         /// </summary>
-        [JsonProperty(PropertyName = "details")]
+        [JsonPropertyName("details")]
         public List<ErrorDetail> Details { get; set; }
     }
 
@@ -51,25 +51,25 @@ public class Response
         /// <summary>
         /// Gets or sets the type of error that occurred
         /// </summary>
-        [JsonProperty(PropertyName = "code")]
+        [JsonPropertyName("code")]
         public string Code { get; set; }
 
         /// <summary>
         /// Gets or sets the number
         /// </summary>
-        [JsonProperty(PropertyName = "number")]
+        [JsonPropertyName("number")]
         public int? Number { get; set; }
 
         /// <summary>
         /// Gets or sets the message of error
         /// </summary>
-        [JsonProperty(PropertyName = "message")]
+        [JsonPropertyName("message")]
         public string Message { get; set; }
 
         /// <summary>
         /// Gets or sets the full description
         /// </summary>
-        [JsonProperty(PropertyName = "description")]
+        [JsonPropertyName("description")]
         public string Description { get; set; }
     }
 

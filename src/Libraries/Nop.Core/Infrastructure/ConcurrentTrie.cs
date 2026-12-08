@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace Nop.Core.Infrastructure;
 
@@ -59,7 +60,7 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
         return _locks.GetLock(node.Children);
     }
 
-    protected virtual bool Find(string key, TrieNode subtreeRoot, out TrieNode node)
+    protected virtual bool Find(string key, TrieNode subtreeRoot, [MaybeNullWhen(false)] out TrieNode node)
     {
         node = subtreeRoot;
 
@@ -102,7 +103,7 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
         var suffix = key;
         ReaderWriterLockSlim nodeLock;
         char c;
-        TrieNode nextNode;
+        TrieNode? nextNode;
         _structureLock.EnterReadLock();
 
         try
@@ -244,7 +245,7 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
 
     protected virtual void Remove(TrieNode subtreeRoot, ReadOnlySpan<char> key)
     {
-        TrieNode node = null, grandparent = null;
+        TrieNode? node = null, grandparent = null;
         var parent = subtreeRoot;
         var i = 0;
         _structureLock.EnterReadLock();
@@ -340,7 +341,7 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
                             var grandparentLockAlreadyHeld = grandparentLock == parentLock;
 
                             if (!grandparentLockAlreadyHeld)
-                                grandparentLock.EnterWriteLock();
+                                grandparentLock!.EnterWriteLock();
 
                             try
                             {
@@ -356,7 +357,7 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
                             finally
                             {
                                 if (!grandparentLockAlreadyHeld)
-                                    grandparentLock.ExitWriteLock();
+                                    grandparentLock!.ExitWriteLock();
                             }
                         }
                     }
@@ -412,7 +413,7 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
     /// <returns>
     /// True if the key was found, otherwise false
     /// </returns>
-    public virtual bool TryGetValue(string key, out TValue value)
+    public virtual bool TryGetValue(string key, [MaybeNullWhen(false)] out TValue value)
     {
         ArgumentNullException.ThrowIfNull(key);
 
@@ -504,14 +505,19 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
     /// <returns>
     /// True if the prefix was successfully removed from the trie, otherwise false
     /// </returns>
-    public virtual bool Prune(string prefix, out IConcurrentCollection<TValue> subCollection)
+    public virtual bool Prune(string prefix, [MaybeNullWhen(false)] out IConcurrentCollection<TValue> subCollection)
     {
-        var succeeded = SearchOrPrune(prefix, true, out var subtreeRoot);
-        subCollection = succeeded ? new ConcurrentTrie<TValue>(subtreeRoot) : default;
-        return succeeded;
+        if (SearchOrPrune(prefix, true, out var subtreeRoot))
+        {
+            subCollection = new ConcurrentTrie<TValue>(subtreeRoot);
+            return true;
+        }
+
+        subCollection = default;
+        return false;
     }
 
-    protected bool SearchOrPrune(string prefix, bool prune, out TrieNode subtreeRoot)
+    protected bool SearchOrPrune(string prefix, bool prune, [MaybeNullWhen(false)] out TrieNode subtreeRoot)
     {
         ArgumentNullException.ThrowIfNull(prefix);
 
@@ -641,8 +647,8 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
         #region Fields
 
         // used to avoid keeping a separate boolean flag that would use another byte per node
-        protected static readonly ValueWrapper _deleted = new(default);
-        protected volatile ValueWrapper _value;
+        protected static readonly ValueWrapper _deleted = new(default!);
+        protected volatile ValueWrapper? _value;
 
         #endregion
 
@@ -681,7 +687,7 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
         /// <returns>
         /// True if value exists, otherwise false
         /// </returns>
-        public bool TryGetValue(out TValue value)
+        public bool TryGetValue([MaybeNullWhen(false)] out TValue value)
         {
             var wrapper = _value;
             value = default;
@@ -694,7 +700,7 @@ public partial class ConcurrentTrie<TValue> : IConcurrentCollection<TValue>
             return true;
         }
 
-        public bool TryRemoveValue(out TValue value)
+        public bool TryRemoveValue([MaybeNullWhen(false)] out TValue value)
         {
             var wrapper = Interlocked.Exchange(ref _value, null);
             value = default;

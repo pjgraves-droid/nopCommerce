@@ -30,7 +30,7 @@ public partial class MigrationVersionInfo : BaseEntity, IVersionTableMetaData
     /// <summary>
     /// Description
     /// </summary>
-    public string Description { get; set; }
+    public string? Description { get; set; }
 
     /// <summary>
     /// Applied on date time
@@ -47,7 +47,7 @@ public partial class MigrationVersionInfo : BaseEntity, IVersionTableMetaData
     /// implementing <code>IVersionTableMetaData</code> and before any of properties of <code>IVersionTableMetaData</code>
     /// is called. Properties can use <code>ApplicationContext</code> value to implement context-depending logic.
     /// </remarks>
-    public object ApplicationContext { get; set; }
+    public object? ApplicationContext { get; set; }
 
     /// <summary>
     /// Owns schema

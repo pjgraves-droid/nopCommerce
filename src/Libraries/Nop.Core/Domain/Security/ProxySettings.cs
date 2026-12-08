@@ -15,22 +15,22 @@ public partial class ProxySettings : ISettings
     /// <summary>
     /// Gets or sets the address of the proxy server
     /// </summary>
-    public string Address { get; set; }
+    public string? Address { get; set; }
 
     /// <summary>
     /// Gets or sets the port of the proxy server
     /// </summary>
-    public string Port { get; set; }
+    public string? Port { get; set; }
 
     /// <summary>
     /// Gets or sets the username for proxy connection
     /// </summary>
-    public string Username { get; set; }
+    public string? Username { get; set; }
 
     /// <summary>
     /// Gets or sets the password for proxy connection
     /// </summary>
-    public string Password { get; set; }
+    public string? Password { get; set; }
 
     /// <summary>
     /// Gets or sets a value that indicates whether to bypass the proxy server for local addresses

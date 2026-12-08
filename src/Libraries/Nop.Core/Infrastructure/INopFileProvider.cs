@@ -164,7 +164,7 @@ public partial interface INopFileProvider : IFileProvider
     /// Directory information for path, or null if path denotes a root directory or is null. Returns
     /// System.String.Empty if path does not contain directory information
     /// </returns>
-    string GetDirectoryName(string path);
+    string? GetDirectoryName(string path);
 
     /// <summary>
     /// Returns the directory name only for the specified path string
@@ -254,7 +254,7 @@ public partial interface INopFileProvider : IFileProvider
     /// </summary>
     /// <param name="directoryPath">The path for which to retrieve the parent directory</param>
     /// <returns>The parent directory, or null if path is the root directory, including the root of a UNC server or share name</returns>
-    string GetParentDirectory(string directoryPath);
+    string? GetParentDirectory(string directoryPath);
 
     /// <summary>
     /// Gets a virtual path from a physical disk path.

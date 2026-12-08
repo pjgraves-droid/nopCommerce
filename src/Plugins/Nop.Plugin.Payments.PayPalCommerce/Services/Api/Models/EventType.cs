@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,25 +12,25 @@ public class EventType
     /// <summary>
     /// Gets or sets the unique event name.
     /// </summary>
-    [JsonProperty(PropertyName = "name")]
+    [JsonPropertyName("name")]
     public string Name { get; set; }
 
     /// <summary>
     /// Gets or sets the human-readable description of the event.
     /// </summary>
-    [JsonProperty(PropertyName = "description")]
+    [JsonPropertyName("description")]
     public string Description { get; set; }
 
     /// <summary>
     /// Gets or sets the status of a webhook event.
     /// </summary>
-    [JsonProperty(PropertyName = "status")]
+    [JsonPropertyName("status")]
     public string Status { get; set; }
 
     /// <summary>
     /// Gets or sets the identifier for the event type example: 1.0/2.0 etc.
     /// </summary>
-    [JsonProperty(PropertyName = "resource_versions")]
+    [JsonPropertyName("resource_versions")]
     public List<string> ResourceVersions { get; set; }
 
     #endregion

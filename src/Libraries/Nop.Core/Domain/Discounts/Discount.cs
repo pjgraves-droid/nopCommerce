@@ -8,12 +8,12 @@ public partial class Discount : BaseEntity
     /// <summary>
     /// Gets or sets the name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets the admin comment
     /// </summary>
-    public string AdminComment { get; set; }
+    public string? AdminComment { get; set; }
 
     /// <summary>
     /// Gets or sets the discount type identifier
@@ -58,7 +58,7 @@ public partial class Discount : BaseEntity
     /// <summary>
     /// Gets or sets the coupon code
     /// </summary>
-    public string CouponCode { get; set; }
+    public string? CouponCode { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether discount can be used simultaneously with other discounts (with the same discount type)

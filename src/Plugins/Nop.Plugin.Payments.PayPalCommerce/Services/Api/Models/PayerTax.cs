@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,13 +12,13 @@ public class PayerTax
     /// <summary>
     /// Gets or sets the customer's tax ID value.
     /// </summary>
-    [JsonProperty(PropertyName = "tax_id")]
+    [JsonPropertyName("tax_id")]
     public string TaxId { get; set; }
 
     /// <summary>
     /// Gets or sets the customer's tax ID type.
     /// </summary>
-    [JsonProperty(PropertyName = "tax_id_type")]
+    [JsonPropertyName("tax_id_type")]
     public string TaxIdType { get; set; }
 
     #endregion

@@ -115,7 +115,7 @@ public partial class MediaSettings : ISettings
     /// must-revalidate       — tells caches that they must obey any freshness information you give them about a representation. HTTP allows caches to serve stale representations under special conditions; by specifying this header, you’re telling the cache that you want it to strictly follow your rules.
     /// proxy-revalidate      — similar to must-revalidate, except that it only applies to proxy caches.
     /// </remarks>
-    public string AzureCacheControlHeader { get; set; }
+    public string? AzureCacheControlHeader { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether need to use absolute pictures path
@@ -125,7 +125,7 @@ public partial class MediaSettings : ISettings
     /// <summary>
     /// Gets or sets the value to specify a policy list for embedded content
     /// </summary>
-    public string VideoIframeAllow { get; set; }
+    public string? VideoIframeAllow { get; set; }
 
     /// <summary>
     /// Gets or sets the width of the frame in CSS pixels

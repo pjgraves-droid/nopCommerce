@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,49 +12,49 @@ public class PaymentToken : IWebhookResource
     /// <summary>
     /// Gets or sets the unique ID for the vault token.
     /// </summary>
-    [JsonProperty(PropertyName = "id")]
+    [JsonPropertyName("id")]
     public string Id { get; set; }
 
     /// <summary>
     /// Gets or sets the status of the payment token.
     /// </summary>
-    [JsonProperty(PropertyName = "status")]
+    [JsonPropertyName("status")]
     public string Status { get; set; }
 
     /// <summary>
     /// Gets or sets the vaulted payment method details.
     /// </summary>
-    [JsonProperty(PropertyName = "payment_source")]
+    [JsonPropertyName("payment_source")]
     public PaymentSource PaymentSource { get; set; }
 
     /// <summary>
     /// Gets or sets the array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). To complete payer approval, use the `approve` link with the `GET` method.
     /// </summary>
-    [JsonProperty(PropertyName = "links")]
+    [JsonPropertyName("links")]
     public List<Link> Links { get; set; }
 
     /// <summary>
     /// Gets or sets the customer in merchant's or partner's system of records.
     /// </summary>
-    [JsonProperty(PropertyName = "customer")]
+    [JsonPropertyName("customer")]
     public Payer Customer { get; set; }
 
     /// <summary>
     /// Gets or sets the ordinal number of customers' payment source for sorting.
     /// </summary>
-    [JsonProperty(PropertyName = "ordinal")]
+    [JsonPropertyName("ordinal")]
     public int? Ordinal { get; set; }
 
     /// <summary>
     /// Gets or sets the unique ID for the owner ID.
     /// </summary>
-    [JsonProperty(PropertyName = "owner_id")]
+    [JsonPropertyName("owner_id")]
     public string OwnerId { get; set; }
 
     /// <summary>
     /// Gets or sets the metadata.
     /// </summary>
-    [JsonProperty(PropertyName = "metadata")]
+    [JsonPropertyName("metadata")]
     public PaymentTokenMetadata Metadata { get; set; }
 
     /// <summary>

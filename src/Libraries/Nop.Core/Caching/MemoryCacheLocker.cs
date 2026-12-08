@@ -32,7 +32,7 @@ public partial class MemoryCacheLocker : ILocker
     /// <param name="action">The action to perform</param>
     /// <param name="cancellationTokenSource">A CancellationTokenSource for manually canceling the task</param>
     /// <returns></returns>
-    protected virtual async Task<bool> RunAsync(string key, TimeSpan? expirationTime, Func<CancellationToken, Task> action, CancellationTokenSource cancellationTokenSource = default)
+    protected virtual async Task<bool> RunAsync(string key, TimeSpan? expirationTime, Func<CancellationToken, Task> action, CancellationTokenSource? cancellationTokenSource = default)
     {
         var started = false;
 
@@ -85,7 +85,7 @@ public partial class MemoryCacheLocker : ILocker
     /// <param name="action">Asynchronous background task to be performed</param>
     /// <param name="cancellationTokenSource">A CancellationTokenSource for manually canceling the task</param>
     /// <returns>A task that resolves true if lock was acquired and action was performed; otherwise false</returns>
-    public async Task RunWithHeartbeatAsync(string key, TimeSpan expirationTime, TimeSpan heartbeatInterval, Func<CancellationToken, Task> action, CancellationTokenSource cancellationTokenSource = default)
+    public async Task RunWithHeartbeatAsync(string key, TimeSpan expirationTime, TimeSpan heartbeatInterval, Func<CancellationToken, Task> action, CancellationTokenSource? cancellationTokenSource = default)
     {
         // We ignore expirationTime and heartbeatInterval here, as the cache is not shared with other instances,
         // and will be cleared on system failure anyway. The task is guaranteed to still be running as long as it is in the cache.
@@ -102,8 +102,8 @@ public partial class MemoryCacheLocker : ILocker
     /// necessarily imply that the task has been canceled, only that cancellation has been requested.</returns>
     public Task CancelTaskAsync(string key, TimeSpan expirationTime)
     {
-        if (_memoryCache.TryGetValue(key, out Lazy<CancellationTokenSource> tokenSource))
-            tokenSource.Value.Cancel();
+        if (_memoryCache.TryGetValue(key, out Lazy<CancellationTokenSource>? tokenSource))
+            tokenSource!.Value.Cancel();
 
         return Task.CompletedTask;
     }

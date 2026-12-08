@@ -10,7 +10,7 @@ public partial class ReturnRequestAction : BaseEntity, ILocalizedEntity
     /// <summary>
     /// Gets or sets the name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets the display order

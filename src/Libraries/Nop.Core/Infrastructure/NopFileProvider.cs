@@ -20,9 +20,9 @@ public partial class NopFileProvider : PhysicalFileProvider, INopFileProvider
     public NopFileProvider(IWebHostEnvironment webHostEnvironment)
         : base(File.Exists(webHostEnvironment.ContentRootPath) ? Path.GetDirectoryName(webHostEnvironment.ContentRootPath)! : webHostEnvironment.ContentRootPath)
     {
-        WebRootPath = File.Exists(webHostEnvironment.WebRootPath)
+        WebRootPath = (File.Exists(webHostEnvironment.WebRootPath)
             ? Path.GetDirectoryName(webHostEnvironment.WebRootPath)
-            : webHostEnvironment.WebRootPath;
+            : webHostEnvironment.WebRootPath) ?? string.Empty;
     }
 
     #endregion
@@ -106,7 +106,7 @@ public partial class NopFileProvider : PhysicalFileProvider, INopFileProvider
             return;
 
         var fileInfo = new FileInfo(path);
-        CreateDirectory(fileInfo.DirectoryName);
+        CreateDirectory(fileInfo.DirectoryName!);
 
         //we use 'using' to close the file after it's created
         using (File.Create(path))
@@ -330,7 +330,7 @@ public partial class NopFileProvider : PhysicalFileProvider, INopFileProvider
     /// Directory information for path, or null if path denotes a root directory or is null. Returns
     /// System.String.Empty if path does not contain directory information
     /// </returns>
-    public virtual string GetDirectoryName(string path)
+    public virtual string? GetDirectoryName(string path)
     {
         return Path.GetDirectoryName(path);
     }
@@ -456,7 +456,7 @@ public partial class NopFileProvider : PhysicalFileProvider, INopFileProvider
             return File.Open(path, FileMode.Open, FileAccess.ReadWrite);
 
         var fileInfo = new FileInfo(path);
-        CreateDirectory(fileInfo.DirectoryName);
+        CreateDirectory(fileInfo.DirectoryName!);
 
         return File.Create(path);
     }
@@ -466,9 +466,9 @@ public partial class NopFileProvider : PhysicalFileProvider, INopFileProvider
     /// </summary>
     /// <param name="directoryPath">The path for which to retrieve the parent directory</param>
     /// <returns>The parent directory, or null if path is the root directory, including the root of a UNC server or share name</returns>
-    public virtual string GetParentDirectory(string directoryPath)
+    public virtual string? GetParentDirectory(string directoryPath)
     {
-        return Directory.GetParent(directoryPath).FullName;
+        return Directory.GetParent(directoryPath)?.FullName;
     }
 
     /// <summary>
@@ -482,9 +482,9 @@ public partial class NopFileProvider : PhysicalFileProvider, INopFileProvider
             return path;
 
         if (!IsDirectory(path) && FileExists(path))
-            path = new FileInfo(path).DirectoryName;
+            path = new FileInfo(path).DirectoryName!;
 
-        path = path?.Replace(WebRootPath, string.Empty).Replace('\\', '/').Trim('/').TrimStart('~', '/');
+        path = path.Replace(WebRootPath, string.Empty).Replace('\\', '/').Trim('/').TrimStart('~', '/');
 
         return $"~/{path ?? string.Empty}";
     }

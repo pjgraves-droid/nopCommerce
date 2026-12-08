@@ -26,12 +26,12 @@ public partial class ProductAttributeValue : BaseEntity, ILocalizedEntity
     /// <summary>
     /// Gets or sets the product attribute name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets the color RGB value (used with "Color squares" attribute type)
     /// </summary>
-    public string ColorSquaresRgb { get; set; }
+    public string? ColorSquaresRgb { get; set; }
 
     /// <summary>
     /// Gets or sets the picture ID for image square (used with "Image squares" attribute type)

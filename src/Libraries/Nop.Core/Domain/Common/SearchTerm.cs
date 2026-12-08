@@ -8,7 +8,7 @@ public partial class SearchTerm : BaseEntity
     /// <summary>
     /// Gets or sets the keyword
     /// </summary>
-    public string Keyword { get; set; }
+    public string? Keyword { get; set; }
 
     /// <summary>
     /// Gets or sets the store identifier

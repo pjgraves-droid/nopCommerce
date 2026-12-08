@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api;
 
@@ -12,13 +12,13 @@ public class IdentityErrorResponse : IApiResponse
     /// <summary>
     /// Gets or sets the error message
     /// </summary>
-    [JsonProperty(PropertyName = "error")]
+    [JsonPropertyName("error")]
     public string Error { get; set; }
 
     /// <summary>
     /// Gets or sets the error description
     /// </summary>
-    [JsonProperty(PropertyName = "error_description")]
+    [JsonPropertyName("error_description")]
     public string ErrorDescription { get; set; }
 
     #endregion

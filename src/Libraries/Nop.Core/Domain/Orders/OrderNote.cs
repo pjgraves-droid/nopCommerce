@@ -13,7 +13,7 @@ public partial class OrderNote : BaseEntity
     /// <summary>
     /// Gets or sets the note
     /// </summary>
-    public string Note { get; set; }
+    public string? Note { get; set; }
 
     /// <summary>
     /// Gets or sets the attached file (download) identifier

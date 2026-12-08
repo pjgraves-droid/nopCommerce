@@ -54,17 +54,17 @@ public class DataMigration : Migration
         var pageIndex = 0;
         var pageSize = 500;
 
-        int castToInt(string value)
+        int castToInt(string? value)
         {
             return int.TryParse(value, out var result) ? result : default;
         }
 
-        string castToString(string value)
+        string? castToString(string? value)
         {
             return value;
         }
 
-        DateTime? castToDateTime(string value)
+        DateTime? castToDateTime(string? value)
         {
             return DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture,
                 DateTimeStyles.None, out var dateOfBirth)
@@ -72,7 +72,7 @@ public class DataMigration : Migration
                 : default;
         }
 
-        T getAttributeValue<T>(IList<GenericAttribute> attributes, string key, Func<string, T> castTo, int maxLength = 1000)
+        T getAttributeValue<T>(IList<GenericAttribute> attributes, string key, Func<string?, T> castTo, int maxLength = 1000)
         {
             var str = CommonHelper.EnsureMaximumLength(attributes.FirstOrDefault(ga => ga.Key == key)?.Value, maxLength);
 

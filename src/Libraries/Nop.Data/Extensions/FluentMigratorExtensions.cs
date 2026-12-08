@@ -40,7 +40,7 @@ public static class FluentMigratorExtensions
         if (string.IsNullOrEmpty(columnName))
             throw new ArgumentException("The column name cannot be empty");
 
-        if (propType == typeof(string) || propType.FindInterfaces((t, o) => t.FullName?.Equals(o.ToString(), StringComparison.InvariantCultureIgnoreCase) ?? false, "System.Collections.IEnumerable").Length > 0)
+        if (propType == typeof(string) || propType.FindInterfaces((t, o) => t.FullName?.Equals(o?.ToString(), StringComparison.InvariantCultureIgnoreCase) ?? false, "System.Collections.IEnumerable").Length > 0)
             canBeNullable = true;
 
         var column = create.WithColumn(columnName);
@@ -80,7 +80,7 @@ public static class FluentMigratorExtensions
     /// <param name="onDelete">Behavior for DELETEs</param>
     /// <typeparam name="TPrimary"></typeparam>
     /// <returns>Set column options or create a new column or set a foreign key cascade rule</returns>
-    public static ICreateTableColumnOptionOrForeignKeyCascadeOrWithColumnSyntax ForeignKey<TPrimary>(this ICreateTableColumnOptionOrWithColumnSyntax column, string primaryTableName = null, string primaryColumnName = null, Rule onDelete = Rule.Cascade) where TPrimary : BaseEntity
+    public static ICreateTableColumnOptionOrForeignKeyCascadeOrWithColumnSyntax ForeignKey<TPrimary>(this ICreateTableColumnOptionOrWithColumnSyntax column, string? primaryTableName = null, string? primaryColumnName = null, Rule onDelete = Rule.Cascade) where TPrimary : BaseEntity
     {
         if (string.IsNullOrEmpty(primaryTableName))
             primaryTableName = NameCompatibilityManager.GetTableName(typeof(TPrimary));
@@ -100,7 +100,7 @@ public static class FluentMigratorExtensions
     /// <param name="onDelete">Behavior for DELETEs</param>
     /// <typeparam name="TPrimary"></typeparam>
     /// <returns>Alter/add a column with an optional foreign key</returns>
-    public static IAlterTableColumnOptionOrAddColumnOrAlterColumnOrForeignKeyCascadeSyntax ForeignKey<TPrimary>(this IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax column, string primaryTableName = null, string primaryColumnName = null, Rule onDelete = Rule.Cascade) where TPrimary : BaseEntity
+    public static IAlterTableColumnOptionOrAddColumnOrAlterColumnOrForeignKeyCascadeSyntax ForeignKey<TPrimary>(this IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax column, string? primaryTableName = null, string? primaryColumnName = null, Rule onDelete = Rule.Cascade) where TPrimary : BaseEntity
     {
         if (string.IsNullOrEmpty(primaryTableName))
             primaryTableName = NameCompatibilityManager.GetTableName(typeof(TPrimary));
@@ -120,7 +120,7 @@ public static class FluentMigratorExtensions
     {
         var type = typeof(TEntity);
         var builder = expressionRoot.Table(NameCompatibilityManager.GetTableName(type)) as CreateTableExpressionBuilder;
-        builder.RetrieveTableExpressions(type);
+        builder!.RetrieveTableExpressions(type);
     }
 
     /// <summary>

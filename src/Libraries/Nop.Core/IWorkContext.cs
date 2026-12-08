@@ -22,7 +22,7 @@ public partial interface IWorkContext
     /// </summary>
     /// <param name="customer">Current customer</param>
     /// <returns>A task that represents the asynchronous operation</returns>
-    Task SetCurrentCustomerAsync(Customer customer = null);
+    Task SetCurrentCustomerAsync(Customer? customer = null);
 
     /// <summary>
     /// Gets the original customer (in case the current one is impersonated)

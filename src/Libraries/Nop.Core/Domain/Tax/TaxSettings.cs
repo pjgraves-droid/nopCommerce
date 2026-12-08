@@ -25,7 +25,7 @@ public partial class TaxSettings : ISettings
     /// <summary>
     /// Gets or sets an system name of active tax provider
     /// </summary>
-    public string ActiveTaxProviderSystemName { get; set; }
+    public string? ActiveTaxProviderSystemName { get; set; }
 
     /// <summary>
     /// Gets or sets default address used for tax calculation

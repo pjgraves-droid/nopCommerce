@@ -1,5 +1,5 @@
 ﻿using System.Text;
-using Newtonsoft.Json;
+using System.Text.Json;
 using Nop.Core;
 using Nop.Plugin.Widgets.FacebookPixel.Domain;
 
@@ -46,7 +46,7 @@ public class FacebookConversionsHttpClient
             FacebookPixelDefaults.FbConversionsApiEventEndpoint
         ]) + $"?access_token=" + facebookPixelConfiguration.AccessToken;
 
-        var jsonString = JsonConvert.SerializeObject(conversionsEvent, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+        var jsonString = JsonSerializer.Serialize(conversionsEvent, FacebookPixelDefaults.JsonIgnoreNullSerializerOptions);
         var requestContent = new StringContent(jsonString, Encoding.UTF8, MimeTypes.ApplicationJson);
         var response = await _httpClient.PostAsync(urlString, requestContent);
 

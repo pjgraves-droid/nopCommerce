@@ -84,7 +84,7 @@ public partial class RssFeed
     /// A task that represents the asynchronous operation
     /// The task result contains the asynchronous task whose result contains the RSS feed
     /// </returns>
-    public static async Task<RssFeed> LoadAsync(Stream stream)
+    public static async Task<RssFeed?> LoadAsync(Stream stream)
     {
         try
         {

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,13 +12,13 @@ public class IdentityToken
     /// <summary>
     /// Gets or sets the client token.
     /// </summary>
-    [JsonProperty(PropertyName = "client_token")]
+    [JsonPropertyName("client_token")]
     public string ClientToken { get; set; }
 
     /// <summary>
     /// Gets or sets the time (in seconds) until the client token expires
     /// </summary>
-    [JsonProperty(PropertyName = "expires_in")]
+    [JsonPropertyName("expires_in")]
     public int ExpiresIn { get; set; }
 
     /// <summary>

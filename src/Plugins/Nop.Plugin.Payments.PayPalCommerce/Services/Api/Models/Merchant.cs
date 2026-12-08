@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,67 +12,67 @@ public class Merchant : IWebhookResource
     /// <summary>
     /// Gets or sets the payer ID of the seller after creation of their PayPal account.
     /// </summary>
-    [JsonProperty(PropertyName = "merchant_id")]
+    [JsonPropertyName("merchant_id")]
     public string MerchantId { get; set; }
 
     /// <summary>
     /// Gets or sets the partner's unique identifier for this customer in their system which can be used to track user in PayPal.
     /// </summary>
-    [JsonProperty(PropertyName = "tracking_id")]
+    [JsonPropertyName("tracking_id")]
     public string TrackingId { get; set; }
 
     /// <summary>
     /// Gets or sets the array of PayPal products to which the partner wants to onboard the customer.
     /// </summary>
-    [JsonProperty(PropertyName = "products")]
+    [JsonPropertyName("products")]
     public List<PayPalProduct> Products { get; set; }
 
     /// <summary>
     /// Gets or sets the array of capabilities associated with the products integrated between seller and partner.
     /// </summary>
-    [JsonProperty(PropertyName = "capabilities")]
+    [JsonPropertyName("capabilities")]
     public List<ProductCapability> Capabilities { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the seller account can receive payments.
     /// </summary>
-    [JsonProperty(PropertyName = "payments_receivable")]
+    [JsonPropertyName("payments_receivable")]
     public bool? PaymentsReceivable { get; set; }
 
     /// <summary>
     /// Gets or sets the seller legal name.
     /// </summary>
-    [JsonProperty(PropertyName = "legal_name")]
+    [JsonPropertyName("legal_name")]
     public string LegalName { get; set; }
 
     /// <summary>
     /// Gets or sets the primary email address of the seller.
     /// </summary>
-    [JsonProperty(PropertyName = "primary_email")]
+    [JsonPropertyName("primary_email")]
     public string PrimaryEmail { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the primary email of the seller has been confirmed.
     /// </summary>
-    [JsonProperty(PropertyName = "primary_email_confirmed")]
+    [JsonPropertyName("primary_email_confirmed")]
     public bool? PrimaryEmailConfirmed { get; set; }
 
     /// <summary>
     /// Gets or sets the array of information about OAuth integrations between partners and sellers.
     /// </summary>
-    [JsonProperty(PropertyName = "oauth_integrations")]
+    [JsonPropertyName("oauth_integrations")]
     public List<Integration> OauthIntegrations { get; set; }
 
     /// <summary>
     /// Gets or sets the primary currency of the seller account.
     /// </summary>
-    [JsonProperty(PropertyName = "primary_currency")]
+    [JsonPropertyName("primary_currency")]
     public string PrimaryCurrency { get; set; }
 
     /// <summary>
     /// Gets or sets the seller account country.
     /// </summary>
-    [JsonProperty(PropertyName = "country")]
+    [JsonPropertyName("country")]
     public string Country { get; set; }
 
     /// <summary>

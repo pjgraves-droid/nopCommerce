@@ -28,14 +28,14 @@ public partial class DataSettingsManager
     /// </summary>
     /// <param name="data">Old txt file data</param>
     /// <returns>Data settings</returns>
-    protected static DataConfig LoadDataSettingsFromOldTxtFile(string data)
+    protected static DataConfig? LoadDataSettingsFromOldTxtFile(string data)
     {
         if (string.IsNullOrEmpty(data))
             return null;
 
         var dataSettings = new DataConfig();
         using var reader = new StringReader(data);
-        string settingsLine;
+        string? settingsLine;
         while ((settingsLine = reader.ReadLine()) != null)
         {
             var separatorIndex = settingsLine.IndexOf(':');
@@ -70,13 +70,16 @@ public partial class DataSettingsManager
     /// </summary>
     /// <param name="data">Old json file data</param>
     /// <returns>Data settings</returns>
-    protected static DataConfig LoadDataSettingsFromOldJsonFile(string data)
+    protected static DataConfig? LoadDataSettingsFromOldJsonFile(string data)
     {
         if (string.IsNullOrEmpty(data))
             return null;
 
         var jsonDataSettings = JsonConvert.DeserializeAnonymousType(data,
             new { DataConnectionString = "", DataProvider = DataProviderType.SqlServer, SQLCommandTimeout = "" });
+        if (jsonDataSettings is null)
+            return null;
+
         var dataSettings = new DataConfig
         {
             ConnectionString = jsonDataSettings.DataConnectionString,
@@ -97,20 +100,20 @@ public partial class DataSettingsManager
     /// <param name="fileProvider">File provider</param>
     /// <param name="reload">Force loading settings from disk</param>
     /// <returns>Data settings</returns>
-    public static DataConfig LoadSettings(INopFileProvider fileProvider = null, bool reload = false)
+    public static DataConfig LoadSettings(INopFileProvider? fileProvider = null, bool reload = false)
     {
         if (!reload && Singleton<DataConfig>.Instance is not null)
             return Singleton<DataConfig>.Instance;
 
         //backward compatibility
-        fileProvider ??= CommonHelper.DefaultFileProvider;
+        fileProvider ??= CommonHelper.DefaultFileProvider!;
         var filePath_json = fileProvider.MapPath(NopDataSettingsDefaults.FilePath);
         var filePath_txt = fileProvider.MapPath(NopDataSettingsDefaults.ObsoleteFilePath);
         if (fileProvider.FileExists(filePath_json) || fileProvider.FileExists(filePath_txt))
         {
-            var dataSettings = fileProvider.FileExists(filePath_json)
+            var dataSettings = (fileProvider.FileExists(filePath_json)
                 ? LoadDataSettingsFromOldJsonFile(fileProvider.ReadAllText(filePath_json, Encoding.UTF8))
-                : LoadDataSettingsFromOldTxtFile(fileProvider.ReadAllText(filePath_txt, Encoding.UTF8))
+                : LoadDataSettingsFromOldTxtFile(fileProvider.ReadAllText(filePath_txt, Encoding.UTF8)))
                   ?? new DataConfig();
 
             fileProvider.DeleteFile(filePath_json);

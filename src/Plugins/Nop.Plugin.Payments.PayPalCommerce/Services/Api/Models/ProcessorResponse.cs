@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,25 +12,25 @@ public class ProcessorResponse
     /// <summary>
     /// Gets or sets the address verification code for Visa, Discover, Mastercard, or American Express transactions.
     /// </summary>
-    [JsonProperty(PropertyName = "avs_code")]
+    [JsonPropertyName("avs_code")]
     public string AvsCode { get; set; }
 
     /// <summary>
     /// Gets or sets the card verification value code for for Visa, Discover, Mastercard, or American Express.
     /// </summary>
-    [JsonProperty(PropertyName = "cvv_code")]
+    [JsonPropertyName("cvv_code")]
     public string CvvCode { get; set; }
 
     /// <summary>
     /// Gets or sets the processor response code for the non-PayPal payment processor errors.
     /// </summary>
-    [JsonProperty(PropertyName = "response_code")]
+    [JsonPropertyName("response_code")]
     public string ResponseCode { get; set; }
 
     /// <summary>
     /// Gets or sets the declined payment transactions might have payment advice codes. The card networks, like Visa and Mastercard, return payment advice codes.
     /// </summary>
-    [JsonProperty(PropertyName = "payment_advice_code")]
+    [JsonPropertyName("payment_advice_code")]
     public string PaymentAdviceCode { get; set; }
 
     #endregion

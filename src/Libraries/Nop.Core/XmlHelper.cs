@@ -20,7 +20,7 @@ public partial class XmlHelper
     /// A task that represents the asynchronous operation
     /// The task result contains the encoded string
     /// </returns>
-    public static async Task<string> XmlEncodeAsync(string str)
+    public static async Task<string?> XmlEncodeAsync(string? str)
     {
         if (str == null)
             return null;
@@ -37,7 +37,7 @@ public partial class XmlHelper
     /// A task that represents the asynchronous operation
     /// The task result contains the encoded string
     /// </returns>
-    public static async Task<string> XmlEncodeAsIsAsync(string str)
+    public static async Task<string?> XmlEncodeAsIsAsync(string? str)
     {
         if (str == null)
             return null;

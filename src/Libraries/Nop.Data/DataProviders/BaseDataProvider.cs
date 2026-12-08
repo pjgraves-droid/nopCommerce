@@ -54,7 +54,7 @@ public abstract partial class BaseDataProvider
     /// </summary>
     /// <param name="connectionString">Connection string</param>
     /// <returns>Connection to a database</returns>
-    protected virtual DbConnection CreateDbConnection(string connectionString = null)
+    protected virtual DbConnection CreateDbConnection(string? connectionString = null)
     {
         return GetInternalDbConnection(!string.IsNullOrEmpty(connectionString) ? connectionString : GetCurrentConnectionString());
     }

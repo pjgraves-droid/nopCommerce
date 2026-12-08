@@ -1,4 +1,5 @@
-﻿namespace Nop.Core.Infrastructure;
+﻿using System.Diagnostics.CodeAnalysis;
+namespace Nop.Core.Infrastructure;
 
 /// <summary>
 /// Represents a thread-safe collection
@@ -15,7 +16,7 @@ public partial interface IConcurrentCollection<TValue>
     /// <returns>
     /// True if the key was found, otherwise false
     /// </returns>
-    bool TryGetValue(string key, out TValue value);
+    bool TryGetValue(string key, [MaybeNullWhen(false)] out TValue value);
 
     /// <summary>
     /// Adds a key-value pair to the collection
@@ -52,7 +53,7 @@ public partial interface IConcurrentCollection<TValue>
     /// <returns>
     /// True if the prefix was successfully removed from the collection, otherwise false
     /// </returns>
-    bool Prune(string prefix, out IConcurrentCollection<TValue> subCollection);
+    bool Prune(string prefix, [MaybeNullWhen(false)] out IConcurrentCollection<TValue> subCollection);
 
     #endregion
 

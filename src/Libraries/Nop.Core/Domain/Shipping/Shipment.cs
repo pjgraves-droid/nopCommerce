@@ -13,7 +13,7 @@ public partial class Shipment : BaseEntity
     /// <summary>
     /// Gets or sets the tracking number of this shipment
     /// </summary>
-    public string TrackingNumber { get; set; }
+    public string? TrackingNumber { get; set; }
 
     /// <summary>
     /// Gets or sets the total weight of this shipment
@@ -39,7 +39,7 @@ public partial class Shipment : BaseEntity
     /// <summary>
     /// Gets or sets the admin comment
     /// </summary>
-    public string AdminComment { get; set; }
+    public string? AdminComment { get; set; }
 
     /// <summary>
     /// Gets or sets the entity creation date

@@ -13,17 +13,17 @@ public partial class Log : BaseEntity
     /// <summary>
     /// Gets or sets the short message
     /// </summary>
-    public string ShortMessage { get; set; }
+    public string? ShortMessage { get; set; }
 
     /// <summary>
     /// Gets or sets the full exception
     /// </summary>
-    public string FullMessage { get; set; }
+    public string? FullMessage { get; set; }
 
     /// <summary>
     /// Gets or sets the IP address
     /// </summary>
-    public string IpAddress { get; set; }
+    public string? IpAddress { get; set; }
 
     /// <summary>
     /// Gets or sets the customer identifier
@@ -33,12 +33,12 @@ public partial class Log : BaseEntity
     /// <summary>
     /// Gets or sets the page URL
     /// </summary>
-    public string PageUrl { get; set; }
+    public string? PageUrl { get; set; }
 
     /// <summary>
     /// Gets or sets the referrer URL
     /// </summary>
-    public string ReferrerUrl { get; set; }
+    public string? ReferrerUrl { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time of instance creation

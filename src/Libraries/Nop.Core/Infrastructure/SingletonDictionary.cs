@@ -5,7 +5,7 @@
 /// </summary>
 /// <typeparam name="TKey">The type of key.</typeparam>
 /// <typeparam name="TValue">The type of value.</typeparam>
-public partial class SingletonDictionary<TKey, TValue> : Singleton<IDictionary<TKey, TValue>>
+public partial class SingletonDictionary<TKey, TValue> : Singleton<IDictionary<TKey, TValue>> where TKey : notnull
 {
     static SingletonDictionary()
     {

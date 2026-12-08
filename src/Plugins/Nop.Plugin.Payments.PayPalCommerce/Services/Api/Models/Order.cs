@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models.Enums;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
@@ -13,61 +13,61 @@ public class Order : IWebhookResource
     /// <summary>
     /// Gets or sets the date and time when the transaction occurred, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6).
     /// </summary>
-    [JsonProperty(PropertyName = "create_time")]
+    [JsonPropertyName("create_time")]
     public string CreateTime { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time when the transaction was last updated, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6).
     /// </summary>
-    [JsonProperty(PropertyName = "update_time")]
+    [JsonPropertyName("update_time")]
     public string UpdateTime { get; set; }
 
     /// <summary>
     /// Gets or sets the ID of the order.
     /// </summary>
-    [JsonProperty(PropertyName = "id")]
+    [JsonPropertyName("id")]
     public string Id { get; set; }
 
     /// <summary>
     /// Gets or sets the instruction to process an order.
     /// </summary>
-    [JsonProperty(PropertyName = "processing_instruction")]
+    [JsonPropertyName("processing_instruction")]
     public string ProcessingInstruction { get; set; }
 
     /// <summary>
     /// Gets or sets the array of purchase units. Each purchase unit establishes a contract between a customer and merchant. Each purchase unit represents either a full or partial order that the customer intends to purchase from the merchant.
     /// </summary>
-    [JsonProperty(PropertyName = "purchase_units")]
+    [JsonPropertyName("purchase_units")]
     public List<PurchaseUnit> PurchaseUnits { get; set; }
 
     /// <summary>
     /// Gets or sets the array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). To complete payer approval, use the `approve` link with the `GET` method.
     /// </summary>
-    [JsonProperty(PropertyName = "links")]
+    [JsonPropertyName("links")]
     public List<Link> Links { get; set; }
 
     /// <summary>
     /// Gets or sets the payment source used to fund the payment.
     /// </summary>
-    [JsonProperty(PropertyName = "payment_source")]
+    [JsonPropertyName("payment_source")]
     public PaymentSource PaymentSource { get; set; }
 
     /// <summary>
     /// Gets or sets the intent to either capture payment immediately or authorize a payment for an order after order creation.
     /// </summary>
-    [JsonProperty(PropertyName = "intent")]
+    [JsonPropertyName("intent")]
     public string Intent { get; set; }
 
     /// <summary>
     /// Gets or sets the customer who approves and pays for the order. The customer is also known as the payer.
     /// </summary>
-    [JsonProperty(PropertyName = "payer")]
+    [JsonPropertyName("payer")]
     public Payer Payer { get; set; }
 
     /// <summary>
     /// Gets or sets the order status.
     /// </summary>
-    [JsonProperty(PropertyName = "status")]
+    [JsonPropertyName("status")]
     public string Status { get; set; }
 
     /// <summary>

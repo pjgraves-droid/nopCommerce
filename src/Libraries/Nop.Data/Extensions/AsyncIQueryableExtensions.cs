@@ -34,7 +34,7 @@ public static class AsyncIQueryableExtensions
     /// otherwise, false
     /// </returns>
     /// <returns>A task that represents the asynchronous operation</returns>
-    public static Task<bool> AnyAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, bool>> predicate = null)
+    public static Task<bool> AnyAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, bool>>? predicate = null)
     {
         return predicate == null ? AsyncExtensions.AnyAsync(source) : AsyncExtensions.AnyAsync(source, predicate);
     }
@@ -242,7 +242,7 @@ public static class AsyncIQueryableExtensions
     /// </returns>
     /// <returns>A task that represents the asynchronous operation</returns>
     public static Task<int> CountAsync<TSource>(this IQueryable<TSource> source,
-        Expression<Func<TSource, bool>> predicate = null)
+        Expression<Func<TSource, bool>>? predicate = null)
     {
         return predicate == null ? AsyncExtensions.CountAsync(source) : AsyncExtensions.CountAsync(source, predicate);
     }
@@ -258,7 +258,7 @@ public static class AsyncIQueryableExtensions
     /// The task result contains the first element in source that passes the test in predicate
     /// </returns>
     public static Task<TSource> FirstAsync<TSource>(this IQueryable<TSource> source,
-        Expression<Func<TSource, bool>> predicate = null)
+        Expression<Func<TSource, bool>>? predicate = null)
     {
         return predicate == null ? AsyncExtensions.FirstAsync(source) : AsyncExtensions.FirstAsync(source, predicate);
     }
@@ -273,8 +273,8 @@ public static class AsyncIQueryableExtensions
     /// A task that represents the asynchronous operation
     /// The task result contains the default(TSource) if source is empty; otherwise, the first element in source
     /// </returns>
-    public static Task<TSource> FirstOrDefaultAsync<TSource>(this IQueryable<TSource> source,
-        Expression<Func<TSource, bool>> predicate = null)
+    public static Task<TSource?> FirstOrDefaultAsync<TSource>(this IQueryable<TSource> source,
+        Expression<Func<TSource, bool>>? predicate = null)
     {
         return predicate == null ? AsyncExtensions.FirstOrDefaultAsync(source) : AsyncExtensions.FirstOrDefaultAsync(source, predicate);
     }
@@ -292,7 +292,7 @@ public static class AsyncIQueryableExtensions
     /// </returns>
     /// <returns>A task that represents the asynchronous operation</returns>
     public static Task<long> LongCountAsync<TSource>(this IQueryable<TSource> source,
-        Expression<Func<TSource, bool>> predicate = null)
+        Expression<Func<TSource, bool>>? predicate = null)
     {
         return predicate == null ? AsyncExtensions.LongCountAsync(source) : AsyncExtensions.LongCountAsync(source, predicate);
     }
@@ -306,7 +306,7 @@ public static class AsyncIQueryableExtensions
     /// A task that represents the asynchronous operation
     /// The task result contains the maximum value in the sequence
     /// </returns>
-    public static Task<TSource> MaxAsync<TSource>(this IQueryable<TSource> source)
+    public static Task<TSource?> MaxAsync<TSource>(this IQueryable<TSource> source)
     {
         return AsyncExtensions.MaxAsync(source);
     }
@@ -323,7 +323,7 @@ public static class AsyncIQueryableExtensions
     /// A task that represents the asynchronous operation
     /// The task result contains the maximum value in the sequence
     /// </returns>
-    public static Task<TResult> MaxAsync<TSource, TResult>(this IQueryable<TSource> source,
+    public static Task<TResult?> MaxAsync<TSource, TResult>(this IQueryable<TSource> source,
         Expression<Func<TSource, TResult>> predicate)
     {
         return AsyncExtensions.MaxAsync(source, predicate);
@@ -338,7 +338,7 @@ public static class AsyncIQueryableExtensions
     /// A task that represents the asynchronous operation
     /// The task result contains the minimum value in the sequence
     /// </returns>
-    public static Task<TSource> MinAsync<TSource>(this IQueryable<TSource> source)
+    public static Task<TSource?> MinAsync<TSource>(this IQueryable<TSource> source)
     {
         return AsyncExtensions.MinAsync(source);
     }
@@ -355,7 +355,7 @@ public static class AsyncIQueryableExtensions
     /// A task that represents the asynchronous operation
     /// The task result contains the minimum value in the sequence
     /// </returns>
-    public static Task<TResult> MinAsync<TSource, TResult>(this IQueryable<TSource> source,
+    public static Task<TResult?> MinAsync<TSource, TResult>(this IQueryable<TSource> source,
         Expression<Func<TSource, TResult>> predicate)
     {
         return AsyncExtensions.MinAsync(source, predicate);
@@ -373,7 +373,7 @@ public static class AsyncIQueryableExtensions
     /// The task result contains the single element of the input sequence that satisfies the condition in predicate
     /// </returns>
     public static Task<TSource> SingleAsync<TSource>(this IQueryable<TSource> source,
-        Expression<Func<TSource, bool>> predicate = null)
+        Expression<Func<TSource, bool>>? predicate = null)
     {
         return predicate == null ? AsyncExtensions.SingleAsync(source) : AsyncExtensions.SingleAsync(source, predicate);
     }
@@ -391,8 +391,8 @@ public static class AsyncIQueryableExtensions
     /// or default(TSource) if no such element is found
     /// </returns>
     /// <returns>A task that represents the asynchronous operation</returns>
-    public static Task<TSource> SingleOrDefaultAsync<TSource>(this IQueryable<TSource> source,
-        Expression<Func<TSource, bool>> predicate = null)
+    public static Task<TSource?> SingleOrDefaultAsync<TSource>(this IQueryable<TSource> source,
+        Expression<Func<TSource, bool>>? predicate = null)
     {
         return predicate == null ? AsyncExtensions.SingleOrDefaultAsync(source) : AsyncExtensions.SingleOrDefaultAsync(source, predicate);
     }
@@ -587,7 +587,7 @@ public static class AsyncIQueryableExtensions
     /// </returns>
     public static Task<Dictionary<TKey, TElement>> ToDictionaryAsync<TSource, TKey, TElement>(
         this IQueryable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TElement> elementSelector,
-        IEqualityComparer<TKey> comparer = null) where TKey : notnull
+        IEqualityComparer<TKey>? comparer = null) where TKey : notnull
     {
         return comparer == null
             ? AsyncExtensions.ToDictionaryAsync(source, keySelector, elementSelector)
@@ -607,7 +607,7 @@ public static class AsyncIQueryableExtensions
     /// The task result contains the dictionary with query results
     /// </returns>
     public static Task<Dictionary<TKey, TSource>> ToDictionaryAsync<TSource, TKey>(this IQueryable<TSource> source,
-        Func<TSource, TKey> keySelector, IEqualityComparer<TKey> comparer = null) where TKey : notnull
+        Func<TSource, TKey> keySelector, IEqualityComparer<TKey>? comparer = null) where TKey : notnull
     {
         return comparer == null
             ? AsyncExtensions.ToDictionaryAsync(source, keySelector)

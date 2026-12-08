@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Orders;
 
@@ -19,7 +19,7 @@ public class GetOrderRequest : IAuthorizedRequest
     /// <summary>
     /// Gets or sets the comma-separated list of fields that should be returned for the order. Valid filter field is `payment_source`.
     /// </summary>
-    [JsonProperty(PropertyName = "fields")]
+    [JsonPropertyName("fields")]
     public string Fields { get; set; }
 
     /// <summary>

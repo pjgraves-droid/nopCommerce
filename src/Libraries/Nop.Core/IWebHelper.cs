@@ -11,7 +11,7 @@ public partial interface IWebHelper
     /// Get URL referrer if exists
     /// </summary>
     /// <returns>URL referrer</returns>
-    string GetUrlReferrer();
+    string? GetUrlReferrer();
 
     /// <summary>
     /// Get IP address from HTTP context
@@ -70,7 +70,7 @@ public partial interface IWebHelper
     /// <param name="key">Query parameter key to remove</param>
     /// <param name="value">Query parameter value to remove; pass null to remove all query parameters with the specified key</param>
     /// <returns>New URL without passed query parameter</returns>
-    string RemoveQueryString(string url, string key, string value = null);
+    string RemoveQueryString(string url, string key, string? value = null);
 
     /// <summary>
     /// Gets query string value by name
@@ -78,7 +78,7 @@ public partial interface IWebHelper
     /// <typeparam name="T">Returned value type</typeparam>
     /// <param name="name">Query parameter name</param>
     /// <returns>Query string value</returns>
-    T QueryString<T>(string name);
+    T? QueryString<T>(string name);
 
     /// <summary>
     /// Restart application domain

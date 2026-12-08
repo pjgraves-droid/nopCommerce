@@ -1,5 +1,4 @@
 ﻿using Microsoft.Net.Http.Headers;
-using Newtonsoft.Json;
 using Nop.Core;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -47,7 +46,7 @@ public class OnboardingHttpClient
         var responseString = await httpResponse.Content.ReadAsStringAsync();
         httpResponse.EnsureSuccessStatusCode();
         var result = new { Result = string.Empty, Data = new Merchant() };
-        result = JsonConvert.DeserializeAnonymousType(responseString ?? string.Empty, result) ?? default;
+        result = PayPalCommerceJsonSerializer.DeserializeAnonymousType(responseString, result) ?? default;
         return result.Data;
     }
 

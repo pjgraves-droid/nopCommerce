@@ -13,7 +13,7 @@ public partial class PollAnswer : BaseEntity
     /// <summary>
     /// Gets or sets the poll answer name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets the current number of votes

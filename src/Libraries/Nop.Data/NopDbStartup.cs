@@ -28,7 +28,7 @@ public partial class NopDbStartup : INopStartup
         var typeFinder = Singleton<ITypeFinder>.Instance;
         var mAssemblies = typeFinder.FindClassesOfType<MigrationBase>()
             .Select(t => t.Assembly)
-            .Where(assembly => !assembly.FullName.Contains("FluentMigrator.Runner"))
+            .Where(assembly => !(assembly.FullName?.Contains("FluentMigrator.Runner") ?? false))
             .Distinct()
             .ToArray();
 

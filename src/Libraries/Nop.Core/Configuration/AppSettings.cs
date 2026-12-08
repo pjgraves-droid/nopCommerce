@@ -16,7 +16,7 @@ public partial class AppSettings
 
     #region Ctor
 
-    public AppSettings(IList<IConfig> configurations = null)
+    public AppSettings(IList<IConfig>? configurations = null)
     {
         _configurations = configurations
                               ?.OrderBy(config => config.GetOrder())
@@ -61,7 +61,7 @@ public partial class AppSettings
     /// Gets or sets raw configuration parameters
     /// </summary>
     [JsonExtensionData]
-    public Dictionary<string, JToken> Configuration { get; set; }
+    public Dictionary<string, JToken>? Configuration { get; set; }
 
     #endregion
 }

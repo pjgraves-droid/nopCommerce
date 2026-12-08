@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Orders;
@@ -20,37 +20,37 @@ public class CreateTrackingRequest : IAuthorizedRequest
     /// <summary>
     /// Gets or sets the tracking number for the shipment. This property supports Unicode.
     /// </summary>
-    [JsonProperty(PropertyName = "tracking_number")]
+    [JsonPropertyName("tracking_number")]
     public string TrackingNumber { get; set; }
 
     /// <summary>
     /// Gets or sets the carrier for the shipment.
     /// </summary>
-    [JsonProperty(PropertyName = "carrier")]
+    [JsonPropertyName("carrier")]
     public string Carrier { get; set; }
 
     /// <summary>
     /// Gets or sets the name of the carrier for the shipment. Provide this value only if the carrier parameter is OTHER.
     /// </summary>
-    [JsonProperty(PropertyName = "carrier_name_other")]
+    [JsonPropertyName("carrier_name_other")]
     public string CarrierNameOther { get; set; }
 
     /// <summary>
     /// Gets or sets the PayPal capture ID.
     /// </summary>
-    [JsonProperty(PropertyName = "capture_id")]
+    [JsonPropertyName("capture_id")]
     public string CaptureId { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether to send an email notification to the payer of the PayPal transaction.
     /// </summary>
-    [JsonProperty(PropertyName = "notify_payer")]
+    [JsonPropertyName("notify_payer")]
     public bool NotifyPayer { get; set; }
 
     /// <summary>
     /// Gets or sets the array of details of items in the shipment.
     /// </summary>
-    [JsonProperty(PropertyName = "items")]
+    [JsonPropertyName("items")]
     public List<Item> Items { get; set; }
 
     /// <summary>

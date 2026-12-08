@@ -14,7 +14,7 @@ public partial class BestsellersReportLine
     /// <summary>
     /// Gets or sets the product name
     /// </summary>
-    public string ProductName { get; set; }
+    public string? ProductName { get; set; }
 
     /// <summary>
     /// Gets or sets the total amount

@@ -45,7 +45,7 @@ public partial class EngineContext
                 Create();
             }
 
-            return Singleton<IEngine>.Instance;
+            return Singleton<IEngine>.Instance!;
         }
     }
 

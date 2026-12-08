@@ -8,17 +8,17 @@ public partial class EmailAccount : BaseEntity
     /// <summary>
     /// Gets or sets an email address
     /// </summary>
-    public string Email { get; set; }
+    public string? Email { get; set; }
 
     /// <summary>
     /// Gets or sets an email display name
     /// </summary>
-    public string DisplayName { get; set; }
+    public string? DisplayName { get; set; }
 
     /// <summary>
     /// Gets or sets an email host
     /// </summary>
-    public string Host { get; set; }
+    public string? Host { get; set; }
 
     /// <summary>
     /// Gets or sets an email port
@@ -28,12 +28,12 @@ public partial class EmailAccount : BaseEntity
     /// <summary>
     /// Gets or sets an email user name
     /// </summary>
-    public string Username { get; set; }
+    public string? Username { get; set; }
 
     /// <summary>
     /// Gets or sets an email password
     /// </summary>
-    public string Password { get; set; }
+    public string? Password { get; set; }
 
     /// <summary>
     /// Gets or sets a value that controls whether the SmtpClient uses Secure Sockets Layer (SSL) to encrypt the connection
@@ -62,15 +62,15 @@ public partial class EmailAccount : BaseEntity
     /// <summary>
     /// Gets or sets the client identifier (OAuth2)
     /// </summary>
-    public string ClientId { get; set; }
+    public string? ClientId { get; set; }
 
     /// <summary>
     /// Gets or sets the client Secret
     /// </summary>
-    public string ClientSecret { get; set; }
+    public string? ClientSecret { get; set; }
 
     /// <summary>
     /// Gets or sets the tenant ID of the organization from which the application will let users sign-in
     /// </summary>
-    public string TenantId { get; set; }
+    public string? TenantId { get; set; }
 }

@@ -12,10 +12,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
-    <PackageReference Include="LigerShark.WebOptimizer.Core" Version="3.0.426" />
-    <PackageReference Include="WebMarkupMin.AspNetCoreLatest" Version="2.18.0" />
-    <PackageReference Include="WebMarkupMin.NUglify" Version="2.18.0" />
+    <PackageReference Include="FluentValidation.AspNetCore" />
+    <PackageReference Include="LigerShark.WebOptimizer.Core" />
+    <PackageReference Include="WebMarkupMin.AspNetCoreLatest" />
+    <PackageReference Include="WebMarkupMin.NUglify" />
   </ItemGroup>
 
   <ItemGroup>

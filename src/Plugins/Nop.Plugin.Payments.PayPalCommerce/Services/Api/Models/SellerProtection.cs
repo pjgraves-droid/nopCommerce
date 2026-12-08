@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,13 +12,13 @@ public class SellerProtection
     /// <summary>
     /// Gets or sets a value indicating whether the transaction is eligible for seller protection.
     /// </summary>
-    [JsonProperty(PropertyName = "status")]
+    [JsonPropertyName("status")]
     public string Status { get; set; }
 
     /// <summary>
     /// Gets or sets the array of conditions that are covered for the transaction.
     /// </summary>
-    [JsonProperty(PropertyName = "dispute_categories")]
+    [JsonPropertyName("dispute_categories")]
     public List<string> DisputeCategories { get; set; }
 
     #endregion

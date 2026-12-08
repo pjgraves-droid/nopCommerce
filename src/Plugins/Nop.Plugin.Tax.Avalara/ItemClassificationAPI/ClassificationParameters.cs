@@ -1,5 +1,4 @@
-﻿using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Tax.Avalara.ItemClassificationAPI;
 
@@ -11,8 +10,8 @@ public class ClassificationParameters
     /// <remarks>
     /// Required
     /// </remarks>
-    [JsonProperty(PropertyName = "name")]
-    [JsonConverter(typeof(StringEnumConverter))]
+    [JsonPropertyName("name")]
+    [JsonConverter(typeof(JsonStringEnumConverter))]
     public NameEnum Name { get; set; }
 
     /// <summary>
@@ -21,12 +20,12 @@ public class ClassificationParameters
     /// <remarks>
     /// Required
     /// </remarks>
-    [JsonProperty(PropertyName = "value")]
+    [JsonPropertyName("value")]
     public string Value { get; set; }
 
     /// <summary>
     /// The unit of measurement code for the parameter. For price parameter the unit is required and must be currency code alpha ISO 4217. The only currency currently supported is “USD”
     /// </summary>
-    [JsonProperty(PropertyName = "unit")]
+    [JsonPropertyName("unit")]
     public string Unit { get; set; }
 }

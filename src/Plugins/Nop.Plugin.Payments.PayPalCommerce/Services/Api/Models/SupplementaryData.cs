@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,7 +12,7 @@ public class SupplementaryData
     /// <summary>
     /// Gets or sets the Level 2 and 3 data added to payments to reduce risk and payment processing costs.
     /// </summary>
-    [JsonProperty(PropertyName = "card")]
+    [JsonPropertyName("card")]
     public CardData Card { get; set; }
 
     #endregion

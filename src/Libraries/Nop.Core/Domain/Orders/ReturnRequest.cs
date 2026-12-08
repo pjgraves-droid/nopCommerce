@@ -8,7 +8,7 @@ public partial class ReturnRequest : BaseEntity
     /// <summary>
     /// Custom number of return request
     /// </summary>
-    public string CustomNumber { get; set; }
+    public string? CustomNumber { get; set; }
 
     /// <summary>
     /// Gets or sets the store identifier
@@ -38,17 +38,17 @@ public partial class ReturnRequest : BaseEntity
     /// <summary>
     /// Gets or sets the reason to return
     /// </summary>
-    public string ReasonForReturn { get; set; }
+    public string? ReasonForReturn { get; set; }
 
     /// <summary>
     /// Gets or sets the requested action
     /// </summary>
-    public string RequestedAction { get; set; }
+    public string? RequestedAction { get; set; }
 
     /// <summary>
     /// Gets or sets the customer comments
     /// </summary>
-    public string CustomerComments { get; set; }
+    public string? CustomerComments { get; set; }
 
     /// <summary>
     /// Gets or sets identifier of the file (Download) uploaded by the customer
@@ -58,7 +58,7 @@ public partial class ReturnRequest : BaseEntity
     /// <summary>
     /// Gets or sets the staff notes
     /// </summary>
-    public string StaffNotes { get; set; }
+    public string? StaffNotes { get; set; }
 
     /// <summary>
     /// Gets or sets the return status identifier

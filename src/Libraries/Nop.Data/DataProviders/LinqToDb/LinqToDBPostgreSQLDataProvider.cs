@@ -13,7 +13,7 @@ public partial class LinqToDBPostgreSQLDataProvider : PostgreSQLDataProvider
 {
     public LinqToDBPostgreSQLDataProvider() : base(ProviderName.PostgreSQL, PostgreSQLVersion.v95) { }
 
-    public override void SetParameter(DataConnection dataConnection, DbParameter parameter, string name, DbDataType dataType, object value)
+    public override void SetParameter(DataConnection dataConnection, DbParameter parameter, string name, DbDataType dataType, object? value)
     {
 
         if (value is string && dataType.SystemType == typeof(string))

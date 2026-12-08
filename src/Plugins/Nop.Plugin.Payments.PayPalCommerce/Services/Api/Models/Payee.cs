@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,13 +12,13 @@ public class Payee
     /// <summary>
     /// Gets or sets the email address of merchant.
     /// </summary>
-    [JsonProperty(PropertyName = "email_address")]
+    [JsonPropertyName("email_address")]
     public string EmailAddress { get; set; }
 
     /// <summary>
     /// Gets or sets the encrypted PayPal account ID of the merchant.
     /// </summary>
-    [JsonProperty(PropertyName = "merchant_id")]
+    [JsonPropertyName("merchant_id")]
     public string MerchantId { get; set; }
 
     #endregion

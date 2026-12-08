@@ -8,7 +8,7 @@ namespace Nop.Core.ComponentModel;
 /// </summary>
 /// <typeparam name="K">Key type (simple)</typeparam>
 /// <typeparam name="V">Value type (simple)</typeparam>
-public partial class GenericDictionaryTypeConverter<K, V> : TypeConverter
+public partial class GenericDictionaryTypeConverter<K, V> : TypeConverter where K : notnull
 {
     /// <summary>
     /// Type converter
@@ -38,7 +38,7 @@ public partial class GenericDictionaryTypeConverter<K, V> : TypeConverter
     /// <param name="context">Context</param>
     /// <param name="sourceType">Source type</param>
     /// <returns>Result</returns>
-    public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
+    public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
     {
         if (sourceType == typeof(string))
             return true;
@@ -53,7 +53,7 @@ public partial class GenericDictionaryTypeConverter<K, V> : TypeConverter
     /// <param name="culture">Culture</param>
     /// <param name="value">Value</param>
     /// <returns>Result</returns>
-    public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+    public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
     {
         if (value is not string)
             return base.ConvertFrom(context, culture, value);
@@ -68,8 +68,8 @@ public partial class GenericDictionaryTypeConverter<K, V> : TypeConverter
             if (keyValueStr.Length != 2)
                 continue;
 
-            object dictionaryKey = (K)_typeConverterKey.ConvertFromInvariantString(keyValueStr[0]);
-            object dictionaryValue = (V)_typeConverterValue.ConvertFromInvariantString(keyValueStr[1]);
+            object? dictionaryKey = (K?)_typeConverterKey.ConvertFromInvariantString(keyValueStr[0]);
+            object? dictionaryValue = (V?)_typeConverterValue.ConvertFromInvariantString(keyValueStr[1]);
             if (dictionaryKey == null || dictionaryValue == null)
                 continue;
 
@@ -88,7 +88,7 @@ public partial class GenericDictionaryTypeConverter<K, V> : TypeConverter
     /// <param name="value">Value</param>
     /// <param name="destinationType">Destination type</param>
     /// <returns>Result</returns>
-    public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+    public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
         if (destinationType != typeof(string))
             return base.ConvertTo(context, culture, value, destinationType);

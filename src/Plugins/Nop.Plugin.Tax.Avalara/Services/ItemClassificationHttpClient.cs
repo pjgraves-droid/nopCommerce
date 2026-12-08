@@ -1,6 +1,6 @@
 ﻿using System.Text;
 using Microsoft.Net.Http.Headers;
-using Newtonsoft.Json;
+using System.Text.Json;
 using Nop.Core;
 using Nop.Plugin.Tax.Avalara.ItemClassificationAPI;
 
@@ -71,7 +71,7 @@ public class ItemClassificationHttpClient
         try
         {
             //prepare request parameters
-            var requestString = JsonConvert.SerializeObject(request);
+            var requestString = JsonSerializer.Serialize(request, request.GetType(), AvalaraTaxDefaults.JsonSerializerOptions);
             var requestContent = new StringContent(requestString, Encoding.Default, MimeTypes.ApplicationJson);
 
             //execute request and get response
@@ -90,7 +90,8 @@ public class ItemClassificationHttpClient
             var responseString = await httpResponse.Content.ReadAsStringAsync();
             try
             {
-                result = JsonConvert.DeserializeObject<TResponse>(responseString ?? string.Empty);
+                if (!string.IsNullOrWhiteSpace(responseString))
+                    result = JsonSerializer.Deserialize<TResponse>(responseString, AvalaraTaxDefaults.JsonSerializerOptions);
             }
             catch (Exception ex)
             {

@@ -27,12 +27,12 @@ public partial class Setting : BaseEntity, ILocalizedEntity
     /// <summary>
     /// Gets or sets the name
     /// </summary>
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// Gets or sets the value
     /// </summary>
-    public string Value { get; set; }
+    public string? Value { get; set; }
 
     /// <summary>
     /// Gets or sets the store for which this setting is valid. 0 is set when the setting is for all stores
@@ -45,6 +45,6 @@ public partial class Setting : BaseEntity, ILocalizedEntity
     /// <returns>Result</returns>
     public override string ToString()
     {
-        return Name;
+        return Name ?? string.Empty;
     }
 }

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,19 +12,19 @@ public class Attributes
     /// <summary>
     /// Gets or sets the details about a customer in PayPal's system of record.
     /// </summary>
-    [JsonProperty(PropertyName = "customer")]
+    [JsonPropertyName("customer")]
     public Payer Customer { get; set; }
 
     /// <summary>
     /// Gets or sets the instruction to vault the payment source based on the specified strategy.
     /// </summary>
-    [JsonProperty(PropertyName = "vault")]
+    [JsonPropertyName("vault")]
     public Vault Vault { get; set; }
 
     /// <summary>
     /// Gets or sets the instruction to optionally verify the payment source based on the specified strategy.
     /// </summary>
-    [JsonProperty(PropertyName = "verification")]
+    [JsonPropertyName("verification")]
     public VerificationInstruction Verification { get; set; }
 
     #endregion

@@ -26,7 +26,7 @@ public static class NopMappingSchema
     /// </summary>
     /// <param name="entityType">Type of entity</param>
     /// <returns>Mapped entity descriptor</returns>
-    public static NopEntityDescriptor GetEntityDescriptor(Type entityType)
+    public static NopEntityDescriptor? GetEntityDescriptor(Type entityType)
     {
         if (!typeof(BaseEntity).IsAssignableFrom(entityType))
             return null;

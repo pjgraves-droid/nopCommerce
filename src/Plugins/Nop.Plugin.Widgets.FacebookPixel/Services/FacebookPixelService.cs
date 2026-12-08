@@ -3,8 +3,8 @@ using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Net.Http.Headers;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Nop.Core;
 using Nop.Core.Caching;
 using Nop.Core.Domain.Customers;
@@ -115,6 +115,29 @@ public class FacebookPixelService
     #endregion
 
     #region Utilities
+
+    /// <summary>
+    /// Deserialize JSON to the anonymous type
+    /// </summary>
+    /// <typeparam name="T">Anonymous type</typeparam>
+    /// <param name="json">JSON string</param>
+    /// <param name="template">Anonymous type object</param>
+    /// <returns>Object; default value if JSON is empty</returns>
+    protected static T DeserializeAnonymousType<T>(string json, T template)
+    {
+        return string.IsNullOrWhiteSpace(json) ? default : System.Text.Json.JsonSerializer.Deserialize<T>(json, FacebookPixelDefaults.JsonSerializerOptions);
+    }
+
+    /// <summary>
+    /// Deserialize custom events from JSON
+    /// </summary>
+    /// <param name="json">JSON string</param>
+    /// <returns>List of custom events</returns>
+    protected static List<CustomEvent> DeserializeCustomEvents(string json)
+    {
+        return (string.IsNullOrWhiteSpace(json) ? null : JsonSerializer.Deserialize<List<CustomEvent>>(json, FacebookPixelDefaults.JsonSerializerOptions))
+            ?? new List<CustomEvent>();
+    }
 
     /// <summary>
     /// Handle function and get result
@@ -489,23 +512,34 @@ public class FacebookPixelService
     /// <returns>Script code</returns>
     protected string FormatCustomData(ConversionsEventCustomData customData)
     {
-        List<(string Name, object Value)> getProperties(JObject jObject)
+        static object getValue(JsonValue value)
         {
-            var result = jObject.ToObject<Dictionary<string, object>>();
-            foreach (var pair in result)
+            return value.GetValueKind() switch
             {
-                if (pair.Value is JObject nestedObject)
-                    result[pair.Key] = getProperties(nestedObject);
-                if (pair.Value is JArray nestedArray && nestedArray.OfType<JObject>().Any())
-                    result[pair.Key] = nestedArray.OfType<JObject>().Select(obj => getProperties(obj)).ToList();
-            }
+                JsonValueKind.String => value.GetValue<string>(),
+                JsonValueKind.True or JsonValueKind.False => value.GetValue<bool>(),
+                JsonValueKind.Number when value.TryGetValue<long>(out var longValue) => longValue,
+                JsonValueKind.Number => value.GetValue<decimal>(),
+                _ => value.ToJsonString()
+            };
+        }
 
-            return result.Select(pair => (pair.Key, pair.Value)).ToList();
+        List<(string Name, object Value)> getProperties(JsonObject jsonObject)
+        {
+            return jsonObject.Select(pair => (pair.Key, pair.Value switch
+            {
+                JsonObject nestedObject => getProperties(nestedObject),
+                JsonArray nestedArray when nestedArray.OfType<JsonObject>().Any()
+                    => nestedArray.OfType<JsonObject>().Select(obj => getProperties(obj)).ToList(),
+                JsonValue value => getValue(value),
+                null => null,
+                var node => (object)node
+            })).ToList();
         }
 
         try
         {
-            var customDataObject = JObject.FromObject(customData, new JsonSerializer { NullValueHandling = NullValueHandling.Ignore });
+            var customDataObject = JsonSerializer.SerializeToNode(customData, FacebookPixelDefaults.JsonIgnoreNullSerializerOptions)?.AsObject() ?? new JsonObject();
 
             return FormatEventObject(getProperties(customDataObject));
 
@@ -513,7 +547,7 @@ public class FacebookPixelService
         catch
         {
             //if something went wrong, just serialize the data without format
-            return JsonConvert.SerializeObject(customData, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+            return JsonSerializer.Serialize(customData, FacebookPixelDefaults.JsonIgnoreNullSerializerOptions);
         }
     }
 
@@ -583,7 +617,7 @@ public class FacebookPixelService
             await HandleFunctionAsync(async () =>
             {
                 var response = await _facebookConversionsHttpClient.SendEventAsync(configuration, model);
-                var error = JsonConvert.DeserializeAnonymousType(response, new { Error = new ApiError() })?.Error;
+                var error = DeserializeAnonymousType(response, new { Error = new ApiError() })?.Error;
                 if (!string.IsNullOrEmpty(error?.Message))
                     throw new NopException($"{error.Code} - {error.Message}{Environment.NewLine}Debug ID: {error.DebugId}");
 
@@ -1289,7 +1323,7 @@ public class FacebookPixelService
             //load configuration custom events
             var configuration = await GetConfigurationByIdAsync(configurationId);
             var customEventsValue = configuration?.CustomEvents ?? string.Empty;
-            var customEvents = JsonConvert.DeserializeObject<List<CustomEvent>>(customEventsValue) ?? new List<CustomEvent>();
+            var customEvents = DeserializeCustomEvents(customEventsValue);
             return customEvents;
         });
 
@@ -1318,7 +1352,7 @@ public class FacebookPixelService
 
         //load configuration custom events
         var customEventsValue = configuration.CustomEvents ?? string.Empty;
-        var customEvents = JsonConvert.DeserializeObject<List<CustomEvent>>(customEventsValue) ?? new List<CustomEvent>();
+        var customEvents = DeserializeCustomEvents(customEventsValue);
 
         //try to get an event by the passed name
         var customEvent = customEvents
@@ -1338,7 +1372,7 @@ public class FacebookPixelService
             customEvents.Remove(customEvent);
 
         //update configuration 
-        configuration.CustomEvents = JsonConvert.SerializeObject(customEvents);
+        configuration.CustomEvents = JsonSerializer.Serialize(customEvents, FacebookPixelDefaults.JsonSerializerOptions);
         await UpdateConfigurationAsync(configuration);
         await _staticCacheManager.RemoveByPrefixAsync(FacebookPixelDefaults.PrefixCacheKey);
         await _staticCacheManager.RemoveByPrefixAsync(WidgetModelDefaults.WidgetPrefixCacheKey);

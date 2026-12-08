@@ -37,7 +37,7 @@ public static class AsyncIEnumerableExtensions
     /// or a default value if no element satisfies the predicate
     /// </returns>
     /// <returns>A task that represents the asynchronous operation</returns>
-    public static Task<TSource> FirstOrDefaultAwaitAsync<TSource>(this IEnumerable<TSource> source,
+    public static Task<TSource?> FirstOrDefaultAwaitAsync<TSource>(this IEnumerable<TSource> source,
         Func<TSource, ValueTask<bool>> predicate)
     {
         return source.ToAsyncEnumerable().FirstOrDefaultAwaitAsync(predicate).AsTask();
@@ -159,7 +159,7 @@ public static class AsyncIEnumerableExtensions
     /// exists
     /// </returns>
     /// <returns>A task that represents the asynchronous operation</returns>
-    public static Task<TSource> SingleOrDefaultAwaitAsync<TSource>(this IEnumerable<TSource> source,
+    public static Task<TSource?> SingleOrDefaultAwaitAsync<TSource>(this IEnumerable<TSource> source,
         Func<TSource, ValueTask<bool>> predicate)
     {
         return source.ToAsyncEnumerable().SingleOrDefaultAwaitAsync(predicate).AsTask();

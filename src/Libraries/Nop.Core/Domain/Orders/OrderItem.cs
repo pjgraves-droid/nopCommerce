@@ -63,12 +63,12 @@ public partial class OrderItem : BaseEntity
     /// <summary>
     /// Gets or sets the attribute description
     /// </summary>
-    public string AttributeDescription { get; set; }
+    public string? AttributeDescription { get; set; }
 
     /// <summary>
     /// Gets or sets the product attributes in XML format
     /// </summary>
-    public string AttributesXml { get; set; }
+    public string? AttributesXml { get; set; }
 
     /// <summary>
     /// Gets or sets the download count

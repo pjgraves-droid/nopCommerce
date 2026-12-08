@@ -31,5 +31,5 @@ public partial class AdditionalTokensAddedEvent
     /// <summary>
     /// Token groups which can be used to filter the AdditionalTokens
     /// </summary>
-    public IEnumerable<string> TokenGroups { get; set; }
+    public IEnumerable<string>? TokenGroups { get; set; }
 }

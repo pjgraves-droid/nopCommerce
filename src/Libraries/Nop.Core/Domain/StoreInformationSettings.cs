@@ -26,7 +26,7 @@ public partial class StoreInformationSettings : ISettings
     /// <summary>
     /// Gets or sets a default store theme
     /// </summary>
-    public string DefaultStoreTheme { get; set; }
+    public string? DefaultStoreTheme { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether customers are allowed to select a theme
@@ -41,20 +41,20 @@ public partial class StoreInformationSettings : ISettings
     /// <summary>
     /// Gets or sets a value of Facebook page URL of the site
     /// </summary>
-    public string FacebookLink { get; set; }
+    public string? FacebookLink { get; set; }
 
     /// <summary>
     /// Gets or sets a value of Twitter page URL of the site
     /// </summary>
-    public string TwitterLink { get; set; }
+    public string? TwitterLink { get; set; }
 
     /// <summary>
     /// Gets or sets a value of YouTube channel URL of the site
     /// </summary>
-    public string YoutubeLink { get; set; }
+    public string? YoutubeLink { get; set; }
 
     /// <summary>
     /// Gets or sets a value of Instagram account URL of the site
     /// </summary>
-    public string InstagramLink { get; set; }
+    public string? InstagramLink { get; set; }
 }

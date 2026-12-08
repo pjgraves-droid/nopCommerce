@@ -121,7 +121,7 @@ public partial class OrderSettings : ISettings
     /// <summary>
     /// Gets or sets a value "Return requests" number mask
     /// </summary>
-    public string ReturnRequestNumberMask { get; set; }
+    public string? ReturnRequestNumberMask { get; set; }
 
     /// <summary>
     /// Gets or sets a number of days that the Return Request Link will be available for customers after order placing.
@@ -156,7 +156,7 @@ public partial class OrderSettings : ISettings
     /// <summary>
     /// Gets or sets a custom order number mask
     /// </summary>
-    public string CustomOrderNumberMask { get; set; }
+    public string? CustomOrderNumberMask { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the orders need to be exported with their products

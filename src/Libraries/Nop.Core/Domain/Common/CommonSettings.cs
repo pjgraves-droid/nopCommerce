@@ -35,7 +35,7 @@ public partial class CommonSettings : ISettings
     /// <summary>
     /// Gets or sets a breadcrumb delimiter used on the site
     /// </summary>
-    public string BreadcrumbDelimiter { get; set; }
+    public string? BreadcrumbDelimiter { get; set; }
 
     /// <summary>
     /// Gets or sets ignore words (phrases) to be ignored when logging errors/messages
@@ -73,7 +73,7 @@ public partial class CommonSettings : ISettings
     /// <summary>
     /// Gets or sets a value of favicon and app icons <head/> code
     /// </summary>
-    public string FaviconAndAppIconsHeadCode { get; set; }
+    public string? FaviconAndAppIconsHeadCode { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether to enable markup minification
@@ -88,10 +88,10 @@ public partial class CommonSettings : ISettings
     /// <summary>
     /// Gets or sets a value of header custom HTML
     /// </summary>
-    public string HeaderCustomHtml { get; set; }
+    public string? HeaderCustomHtml { get; set; }
 
     /// <summary>
     /// Gets or sets a value of footer custom HTML
     /// </summary>
-    public string FooterCustomHtml { get; set; }
+    public string? FooterCustomHtml { get; set; }
 }

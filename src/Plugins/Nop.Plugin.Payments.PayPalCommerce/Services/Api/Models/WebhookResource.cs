@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,7 +12,7 @@ public class WebhookResource : IWebhookResource
     /// <summary>
     /// Gets or sets the API caller-provided external ID.
     /// </summary>
-    [JsonProperty(PropertyName = "custom_id")]
+    [JsonPropertyName("custom_id")]
     public string CustomId { get; set; }
 
     #endregion
