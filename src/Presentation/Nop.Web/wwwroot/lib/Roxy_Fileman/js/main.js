@@ -232,6 +232,7 @@ function fileUpload(f, i){
   http.addEventListener("abort", function(e){uploadCanceled(e, i);}, false);
   http.open("POST", RoxyFilemanConf.UPLOAD, true);
   http.setRequestHeader("Accept", "*/*");
+  http.setRequestHeader("X-Requested-With", "XMLHttpRequest");
   http.send(fData);
 }
 function dropFiles(e, append){

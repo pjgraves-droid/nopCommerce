@@ -37,20 +37,37 @@ public partial class RoxyFilemanService : IRoxyFilemanService
     /// </returns>
     protected virtual bool CanHandleFile(string path)
     {
-        var result = false;
+        if (string.IsNullOrWhiteSpace(path))
+            return false;
 
-        var fileExtension = Path.GetExtension(path).Replace(".", string.Empty).ToLowerInvariant();
+        //trailing dots and spaces are stripped by Windows file systems, and ':' addresses NTFS alternate data streams
+        var fileName = Path.GetFileName(path);
+        if (string.IsNullOrEmpty(fileName) || fileName.EndsWith('.') || fileName.EndsWith(' ') || fileName.Contains(':'))
+            return false;
 
+        var fileExtension = Path.GetExtension(fileName).Replace(".", string.Empty).ToLowerInvariant();
+
+        //the built-in list always applies, even when an older configuration file is in use
+        if (NopRoxyFilemanDefaults.ForbiddenUploadExtensions.Contains(fileExtension))
+            return false;
+
+        //fail closed until the store's configuration is loaded
         var roxyConfig = Singleton<RoxyFilemanConfig>.Instance;
+        if (roxyConfig is null)
+            return false;
 
-        var forbiddenUploads = roxyConfig.FORBIDDEN_UPLOADS.Trim().ToLowerInvariant();
+        var forbiddenUploads = roxyConfig.FORBIDDEN_UPLOADS?.Trim().ToLowerInvariant();
+        var allowedUploads = roxyConfig.ALLOWED_UPLOADS?.Trim().ToLowerInvariant();
 
-        if (!string.IsNullOrEmpty(forbiddenUploads))
-            result = !WhiteSpaceRegex().Split(forbiddenUploads).Contains(fileExtension);
+        //both lists blank means nothing can be handled
+        if (string.IsNullOrEmpty(forbiddenUploads) && string.IsNullOrEmpty(allowedUploads))
+            return false;
 
-        var allowedUploads = roxyConfig.ALLOWED_UPLOADS.Trim().ToLowerInvariant();
+        if (!string.IsNullOrEmpty(forbiddenUploads) && WhiteSpaceRegex().Split(forbiddenUploads).Contains(fileExtension))
+            return false;
+
         if (string.IsNullOrEmpty(allowedUploads))
-            return result;
+            return true;
 
         return WhiteSpaceRegex().Split(allowedUploads).Contains(fileExtension);
     }
@@ -193,7 +210,12 @@ public partial class RoxyFilemanService : IRoxyFilemanService
     /// <returns>A task that represents the asynchronous operation</returns>
     public async Task UploadFilesAsync(string directoryPath, IEnumerable<IFormFile> files)
     {
-        foreach (var formFile in files)
+        var formFiles = files.ToList();
+
+        if (formFiles.Any(formFile => !CanHandleFile(formFile.FileName)))
+            throw new RoxyFilemanException("E_FileExtensionForbidden");
+
+        foreach (var formFile in formFiles)
         {
             await _fileProvider.SaveFileAsync(directoryPath, formFile.FileName, formFile.ContentType, formFile.OpenReadStream());
         }
@@ -210,6 +232,10 @@ public partial class RoxyFilemanService : IRoxyFilemanService
     /// <param name="destinationPath">Path to the destination file</param>
     public void CopyFile(string sourcePath, string destinationPath)
     {
+        //the copy keeps the source file name in the destination directory
+        if (!CanHandleFile(sourcePath))
+            throw new RoxyFilemanException("E_FileExtensionForbidden");
+
         _fileProvider.CopyFile(sourcePath, destinationPath);
     }
 
@@ -253,7 +279,7 @@ public partial class RoxyFilemanService : IRoxyFilemanService
     /// <param name="destinationPath">Path to the destination file</param>
     public void MoveFile(string sourcePath, string destinationPath)
     {
-        if (!CanHandleFile(sourcePath) && !CanHandleFile(destinationPath))
+        if (!CanHandleFile(destinationPath))
             throw new RoxyFilemanException("E_FileExtensionForbidden");
 
         _fileProvider.FileMove(sourcePath, destinationPath);
@@ -266,7 +292,7 @@ public partial class RoxyFilemanService : IRoxyFilemanService
     /// <param name="newName">New name of the file</param>
     public void RenameFile(string sourcePath, string newName)
     {
-        if (!CanHandleFile(sourcePath) && !CanHandleFile(newName))
+        if (!CanHandleFile(newName))
             throw new RoxyFilemanException("E_FileExtensionForbidden");
 
         _fileProvider.RenameFile(sourcePath, newName);
