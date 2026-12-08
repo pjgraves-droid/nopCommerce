@@ -115,9 +115,13 @@ public partial class DiscountController : BaseAdminController
     {
         if (ModelState.IsValid)
         {
+            //a vendor can create only discounts assigned to his products
             var currentVendor = await _workContext.GetCurrentVendorAsync();
             if (currentVendor != null)
+            {
                 model.VendorId = currentVendor.Id;
+                model.DiscountTypeId = (int)DiscountType.AssignedToSkus;
+            }
 
             var discount = model.ToEntity<Discount>();
             await _discountService.InsertDiscountAsync(discount);
@@ -176,6 +180,13 @@ public partial class DiscountController : BaseAdminController
 
         if (ModelState.IsValid)
         {
+            //a vendor can't reassign his discount or change its type
+            if (currentVendor != null)
+            {
+                model.VendorId = currentVendor.Id;
+                model.DiscountTypeId = (int)DiscountType.AssignedToSkus;
+            }
+
             var prevDiscountType = discount.DiscountType;
             discount = model.ToEntity(discount);
             await _discountService.UpdateDiscountAsync(discount);
