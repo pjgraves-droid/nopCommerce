@@ -138,6 +138,8 @@ public partial class RoxyFilemanController : BaseAdminController
             if (!await _permissionService.AuthorizeAsync(StandardPermission.System.HTML_EDITOR_MANAGE_PICTURES))
                 throw new Exception("You don't have required permission");
 
+            await _roxyFilemanService.ConfigureAsync(Request.PathBase.ToString());
+
             _roxyFilemanService.CopyFile(f, n);
 
             return JsonOk();
@@ -238,6 +240,8 @@ public partial class RoxyFilemanController : BaseAdminController
             if (!await _permissionService.AuthorizeAsync(StandardPermission.System.HTML_EDITOR_MANAGE_PICTURES))
                 throw new Exception("You don't have required permission");
 
+            await _roxyFilemanService.ConfigureAsync(Request.PathBase.ToString());
+
             _roxyFilemanService.MoveFile(f, n);
 
             return JsonOk();
@@ -273,6 +277,8 @@ public partial class RoxyFilemanController : BaseAdminController
         {
             if (!await _permissionService.AuthorizeAsync(StandardPermission.System.HTML_EDITOR_MANAGE_PICTURES))
                 throw new Exception("You don't have required permission");
+
+            await _roxyFilemanService.ConfigureAsync(Request.PathBase.ToString());
 
             _roxyFilemanService.RenameFile(f, n);
 
@@ -318,6 +324,8 @@ public partial class RoxyFilemanController : BaseAdminController
 
             if (!form.Files.Any())
                 throw new RoxyFilemanException("E_UploadNoFiles");
+
+            await _roxyFilemanService.ConfigureAsync(Request.PathBase.ToString());
 
             await _roxyFilemanService.UploadFilesAsync(uploadModel.D, form.Files);
 
