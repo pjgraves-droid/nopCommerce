@@ -1,6 +1,19 @@
 ﻿@model PayLaterConfigurationModel
 
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Linq
+
 @{
+    var config = "{}";
+    try
+    {
+        if (JToken.Parse(Model.Config ?? "{}") is JObject configObject)
+            config = JsonConvert.SerializeObject(configObject, new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml });
+    }
+    catch (JsonReaderException)
+    {
+    }
+
     Layout = "_ConfigurePlugin";
     NopHtml.SetActiveMenuItemSystemName($"{PayPalCommerceDefaults.SystemName} Pay Later");
 }
@@ -20,7 +33,7 @@
 <script asp-asp-location="Footer">
     $(function () {
         window.merchantConfigurators?.Messaging({
-            config: @Html.Raw(Model.Config),
+            config: @Html.Raw(config),
             locale: '@Model.Locale',
             merchantIdentifier: '@Model.ClientId',
             partnerClientId: '@(Model.UseSandbox ? PayPalCommerceDefaults.Onboarding.ClientId.Sandbox : PayPalCommerceDefaults.Onboarding.ClientId.Live)',
