@@ -41,8 +41,8 @@ public partial class RoxyFilemanService : IRoxyFilemanService
             return false;
 
         //trailing dots and spaces are stripped by Windows file systems, and ':' addresses NTFS alternate data streams
-        var fileName = Path.GetFileName(path).TrimEnd('.', ' ');
-        if (string.IsNullOrEmpty(fileName) || fileName.Contains(':'))
+        var fileName = Path.GetFileName(path);
+        if (string.IsNullOrEmpty(fileName) || fileName.EndsWith('.') || fileName.EndsWith(' ') || fileName.Contains(':'))
             return false;
 
         var fileExtension = Path.GetExtension(fileName).Replace(".", string.Empty).ToLowerInvariant();
@@ -51,13 +51,16 @@ public partial class RoxyFilemanService : IRoxyFilemanService
         if (NopRoxyFilemanDefaults.ForbiddenUploadExtensions.Contains(fileExtension))
             return false;
 
+        //fail closed until the store's configuration is loaded
         var roxyConfig = Singleton<RoxyFilemanConfig>.Instance;
+        if (roxyConfig is null)
+            return false;
 
-        var forbiddenUploads = roxyConfig?.FORBIDDEN_UPLOADS?.Trim().ToLowerInvariant();
+        var forbiddenUploads = roxyConfig.FORBIDDEN_UPLOADS?.Trim().ToLowerInvariant();
         if (!string.IsNullOrEmpty(forbiddenUploads) && WhiteSpaceRegex().Split(forbiddenUploads).Contains(fileExtension))
             return false;
 
-        var allowedUploads = roxyConfig?.ALLOWED_UPLOADS?.Trim().ToLowerInvariant();
+        var allowedUploads = roxyConfig.ALLOWED_UPLOADS?.Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(allowedUploads))
             return true;
 

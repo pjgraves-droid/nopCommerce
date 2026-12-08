@@ -60,6 +60,7 @@ public class RoxyFilemanServiceTests : BaseNopTest
     [TestCase("a.html.")]
     [TestCase("a.html ")]
     [TestCase("a.html::$DATA")]
+    [TestCase("a.jpg.")]
     public async Task UploadFilesShouldRejectForbiddenExtensions(string fileName)
     {
         var act = () => _roxyFilemanService.UploadFilesAsync("/images/uploaded", [CreateFormFile("ok.jpg"), CreateFormFile(fileName)]);
@@ -96,6 +97,17 @@ public class RoxyFilemanServiceTests : BaseNopTest
 
         await _roxyFilemanService.UploadFilesAsync("/images/uploaded", [CreateFormFile("a.png")]);
         _fileProvider.Verify(p => p.SaveFileAsync(It.IsAny<string>(), "a.png", It.IsAny<string>(), It.IsAny<Stream>()), Times.Once);
+    }
+
+    [Test]
+    public void FileOperationsShouldFailClosedWhenConfigurationIsNotLoaded()
+    {
+        Singleton<RoxyFilemanConfig>.Instance = null;
+
+        var act = () => _roxyFilemanService.RenameFile("/images/uploaded/a.jpg", "a.txt");
+
+        act.Should().Throw<RoxyFilemanException>();
+        _fileProvider.Verify(p => p.RenameFile(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
     [Test]
