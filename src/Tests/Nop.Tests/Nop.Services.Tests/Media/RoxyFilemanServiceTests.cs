@@ -111,6 +111,18 @@ public class RoxyFilemanServiceTests : BaseNopTest
     }
 
     [Test]
+    public void FileOperationsShouldFailClosedWhenBothListsAreBlank()
+    {
+        Singleton<RoxyFilemanConfig>.Instance.FORBIDDEN_UPLOADS = string.Empty;
+        Singleton<RoxyFilemanConfig>.Instance.ALLOWED_UPLOADS = string.Empty;
+
+        var act = () => _roxyFilemanService.MoveFile("/images/uploaded/a.dat", "/images/uploaded/a.txt");
+
+        act.Should().Throw<RoxyFilemanException>();
+        _fileProvider.Verify(p => p.FileMove(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [Test]
     public void RenameFileShouldRejectForbiddenDestination()
     {
         var act = () => _roxyFilemanService.RenameFile("/images/uploaded/a.jpg", "a.js");

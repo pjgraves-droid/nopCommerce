@@ -57,10 +57,15 @@ public partial class RoxyFilemanService : IRoxyFilemanService
             return false;
 
         var forbiddenUploads = roxyConfig.FORBIDDEN_UPLOADS?.Trim().ToLowerInvariant();
+        var allowedUploads = roxyConfig.ALLOWED_UPLOADS?.Trim().ToLowerInvariant();
+
+        //both lists blank means nothing can be handled
+        if (string.IsNullOrEmpty(forbiddenUploads) && string.IsNullOrEmpty(allowedUploads))
+            return false;
+
         if (!string.IsNullOrEmpty(forbiddenUploads) && WhiteSpaceRegex().Split(forbiddenUploads).Contains(fileExtension))
             return false;
 
-        var allowedUploads = roxyConfig.ALLOWED_UPLOADS?.Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(allowedUploads))
             return true;
 
