@@ -1,3 +1,4 @@
+using ClosedXML.Excel;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -147,5 +148,34 @@ public class CustomerControllerTests : WebTest
 
         await import.Should().ThrowAsync<NopException>();
         (await _customerService.GetCustomerByIdAsync(_adminCustomer.Id)).Email.Should().Be(ADMIN_EMAIL);
+    }
+
+    [Test]
+    public async Task NonAdminCannotGrantAdministratorRoleThroughImport()
+    {
+        const string newEmail = "imported.admin@nopCommerce.com";
+        var exported = await GetService<IExportManager>().ExportCustomersToXlsxAsync([_adminCustomer]);
+
+        //turn the exported administrator row into a new customer that keeps the "Administrators" role
+        using var source = new MemoryStream(exported);
+        using var workbook = new XLWorkbook(source);
+        var worksheet = workbook.Worksheet(1);
+        foreach (var cell in worksheet.Row(1).CellsUsed())
+        {
+            if (cell.GetString() == "CustomerGuid")
+                worksheet.Cell(2, cell.Address.ColumnNumber).Value = Guid.NewGuid().ToString();
+            if (cell.GetString() == "Email" || cell.GetString() == "Username")
+                worksheet.Cell(2, cell.Address.ColumnNumber).Value = newEmail;
+        }
+        using var modified = new MemoryStream();
+        workbook.SaveAs(modified);
+        modified.Position = 0;
+
+        await GetImportManager(_nonAdminStaff).ImportCustomersFromXlsxAsync(modified);
+
+        var imported = await _customerService.GetCustomerByEmailAsync(newEmail);
+        imported.Should().NotBeNull();
+        (await _customerService.IsAdminAsync(imported)).Should().BeFalse();
+        await _customerService.DeleteCustomerAsync(imported);
     }
 }
