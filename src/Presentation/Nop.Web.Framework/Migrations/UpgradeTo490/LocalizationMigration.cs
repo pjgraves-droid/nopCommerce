@@ -109,6 +109,9 @@ public class LocalizationMigration : MigrationBase
             ["Admin.Catalog.ProductTags.TaggedProducts"] = "Used by products",
             ["Admin.Catalog.ProductTags.TaggedProducts.Product"] = "Product",
             ["Admin.Catalog.ProductTags.TaggedProducts.Published"] = "Published",
+
+            //non-admin customers cannot edit administrators
+            ["Admin.Customers.Customers.OnlyAdminCanEditAdmin"] = "You're not allowed to edit administrators. Only administrators can do it.",
         }, languageId);
 
         #endregion

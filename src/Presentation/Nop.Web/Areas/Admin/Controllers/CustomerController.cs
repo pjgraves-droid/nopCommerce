@@ -255,6 +255,18 @@ public partial class CustomerController : BaseAdminController
         return attributesXml;
     }
 
+    /// <summary>
+    /// Check whether the specified customer is an administrator and the current customer is not,
+    /// so the current customer must not change the credentials, email, username, status or MFA of that customer
+    /// </summary>
+    /// <param name="customer">Customer to manage</param>
+    /// <returns>A task that represents the asynchronous operation. The task result is true if the action must be rejected</returns>
+    protected virtual async Task<bool> IsAdminProtectedFromCurrentCustomerAsync(Customer customer)
+    {
+        return await _customerService.IsAdminAsync(customer) &&
+            !await _customerService.IsAdminAsync(await _workContext.GetCurrentCustomerAsync());
+    }
+
     protected virtual async Task<bool> SecondAdminAccountExistsAsync(Customer customer)
     {
         var customers = await _customerService.GetAllCustomersAsync(customerRoleIds: [(await _customerService.GetCustomerRoleBySystemNameAsync(NopCustomerDefaults.AdministratorsRoleName)).Id]);
@@ -514,6 +526,13 @@ public partial class CustomerController : BaseAdminController
         if (customer == null || customer.Deleted)
             return RedirectToAction("List");
 
+        //ensure that the current customer cannot edit "Administrators" if he's not an admin himself
+        if (await IsAdminProtectedFromCurrentCustomerAsync(customer))
+        {
+            _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.OnlyAdminCanEditAdmin"));
+            return RedirectToAction("Edit", new { id = customer.Id });
+        }
+
         //validate customer roles
         var allCustomerRoles = await _customerService.GetAllCustomerRolesAsync(true);
         var newCustomerRoles = new List<CustomerRole>();
@@ -757,7 +776,7 @@ public partial class CustomerController : BaseAdminController
             return RedirectToAction("List");
 
         //ensure that the current customer cannot change passwords of "Administrators" if he's not an admin himself
-        if (await _customerService.IsAdminAsync(customer) && !await _customerService.IsAdminAsync(await _workContext.GetCurrentCustomerAsync()))
+        if (await IsAdminProtectedFromCurrentCustomerAsync(customer))
         {
             _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.OnlyAdminCanChangePassword"));
             return RedirectToAction("Edit", new { id = customer.Id });
@@ -832,6 +851,13 @@ public partial class CustomerController : BaseAdminController
         if (customer == null)
             return RedirectToAction("List");
 
+        //ensure that the current customer cannot remove MFA of "Administrators" if he's not an admin himself
+        if (await IsAdminProtectedFromCurrentCustomerAsync(customer))
+        {
+            _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.OnlyAdminCanEditAdmin"));
+            return RedirectToAction("Edit", new { id = customer.Id });
+        }
+
         await _genericAttributeService.SaveAttributeAsync(customer, NopCustomerDefaults.SelectedMultiFactorAuthenticationProviderAttribute, string.Empty);
 
         //raise event       
@@ -861,7 +887,7 @@ public partial class CustomerController : BaseAdminController
             }
 
             //ensure that the current customer cannot delete "Administrators" if he's not an admin himself
-            if (await _customerService.IsAdminAsync(customer) && !await _customerService.IsAdminAsync(await _workContext.GetCurrentCustomerAsync()))
+            if (await IsAdminProtectedFromCurrentCustomerAsync(customer))
             {
                 _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.OnlyAdminCanDeleteAdmin"));
                 return RedirectToAction("Edit", new { id = customer.Id });
@@ -916,12 +942,13 @@ public partial class CustomerController : BaseAdminController
 
         //ensure that a non-admin user cannot impersonate as an administrator
         //otherwise, that user can simply impersonate as an administrator and gain additional administrative privileges
-        var currentCustomer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsAdminAsync(currentCustomer) && await _customerService.IsAdminAsync(customer))
+        if (await IsAdminProtectedFromCurrentCustomerAsync(customer))
         {
             _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.NonAdminNotImpersonateAsAdminError"));
             return RedirectToAction("Edit", customer.Id);
         }
+
+        var currentCustomer = await _workContext.GetCurrentCustomerAsync();
 
         //activity log
         await _customerActivityService.InsertActivityAsync("Impersonation.Started",
@@ -1488,7 +1515,7 @@ public partial class CustomerController : BaseAdminController
             }
 
             //ensure that the current customer cannot delete "Administrators" if he's not an admin himself
-            if (await _customerService.IsAdminAsync(customer) && !await _customerService.IsAdminAsync(await _workContext.GetCurrentCustomerAsync()))
+            if (await IsAdminProtectedFromCurrentCustomerAsync(customer))
             {
                 _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.OnlyAdminCanDeleteAdmin"));
                 return RedirectToAction("Edit", new { id = customer.Id });
