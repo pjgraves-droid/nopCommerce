@@ -96,6 +96,11 @@ public class AvalaraTaxDefaults
     public static string EntityUseCodeAttribute => "AvalaraEntityUseCode";
 
     /// <summary>
+    /// Gets the name of the generic attribute that is used to store the identifier of the validated address created for a customer
+    /// </summary>
+    public static string ValidatedAddressIdAttribute => "AvalaraValidatedAddressId";
+
+    /// <summary>
     /// Gets the key for caching tax rate by zip code
     /// </summary>
     /// <remarks>

@@ -28,8 +28,10 @@ public class AddressValidationViewComponent : NopViewComponent
     protected readonly IAddressService _addressService;
     protected readonly ICountryService _countryService;
     protected readonly ICustomerService _customerService;
+    protected readonly IGenericAttributeService _genericAttributeService;
     protected readonly ILocalizationService _localizationService;
     protected readonly IStateProvinceService _stateProvinceService;
+    protected readonly IStoreContext _storeContext;
     protected readonly ITaxPluginManager _taxPluginManager;
     protected readonly IWorkContext _workContext;
     protected readonly TaxSettings _taxSettings;
@@ -43,8 +45,10 @@ public class AddressValidationViewComponent : NopViewComponent
         IAddressService addressService,
         ICountryService countryService,
         ICustomerService customerService,
+        IGenericAttributeService genericAttributeService,
         ILocalizationService localizationService,
         IStateProvinceService stateProvinceService,
+        IStoreContext storeContext,
         ITaxPluginManager taxPluginManager,
         IWorkContext workContext,
         TaxSettings taxSettings)
@@ -54,8 +58,10 @@ public class AddressValidationViewComponent : NopViewComponent
         _addressService = addressService;
         _countryService = countryService;
         _customerService = customerService;
+        _genericAttributeService = genericAttributeService;
         _localizationService = localizationService;
         _stateProvinceService = stateProvinceService;
+        _storeContext = storeContext;
         _taxPluginManager = taxPluginManager;
         _workContext = workContext;
         _taxSettings = taxSettings;
@@ -154,6 +160,10 @@ public class AddressValidationViewComponent : NopViewComponent
             await _addressService.InsertAddressAsync(validatedAddress);
             model.AddressId = validatedAddress.Id;
             model.IsNewAddress = true;
+
+            //remember the created address, so only it can be linked to the customer later
+            var store = await _storeContext.GetCurrentStoreAsync();
+            await _genericAttributeService.SaveAttributeAsync(customer, AvalaraTaxDefaults.ValidatedAddressIdAttribute, validatedAddress.Id, store.Id);
         }
         else
             model.AddressId = existingAddress.Id;
