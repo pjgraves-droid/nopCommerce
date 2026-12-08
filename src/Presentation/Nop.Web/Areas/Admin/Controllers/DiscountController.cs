@@ -494,11 +494,6 @@ public partial class DiscountController : BaseAdminController
         var product = await _productService.GetProductByIdAsync(productId)
             ?? throw new ArgumentException("No product found with the specified id", nameof(productId));
 
-        //a vendor should have access only to his products
-        var currentVendor = await _workContext.GetCurrentVendorAsync();
-        if (currentVendor != null && product.VendorId != currentVendor.Id)
-            return await AccessDeniedJsonAsync();
-
         //remove discount
         if (await _productService.GetDiscountAppliedToProductAsync(product.Id, discount.Id) is DiscountProductMapping discountProductMapping)
             await _productService.DeleteDiscountProductMappingAsync(discountProductMapping);
