@@ -1806,6 +1806,7 @@ public partial class ImportManager : IImportManager
         var allRoles = await _customerService.GetAllCustomerRolesAsync();
         var countries = await _countryService.GetAllCountriesAsync();
         var states = await _stateProvinceService.GetStateProvincesAsync();
+        var currentCustomerIsAdmin = await _customerService.IsAdminAsync(await _workContext.GetCurrentCustomerAsync());
 
         while (true)
         {
@@ -1828,6 +1829,10 @@ public partial class ImportManager : IImportManager
             string passwordSalt = null;
 
             var isNew = customer == null;
+
+            //ensure that the current customer cannot overwrite "Administrators" if he's not an admin himself
+            if (!isNew && !currentCustomerIsAdmin && await _customerService.IsAdminAsync(customer))
+                throw new NopException(await _localizationService.GetResourceAsync("Admin.Customers.Customers.OnlyAdminCanEditAdmin"));
 
             if (isNew)
                 customer = new Customer
