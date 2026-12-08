@@ -1,4 +1,7 @@
-﻿using Nop.Core;
+﻿using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Nop.Core;
 using Nop.Core.Caching;
 
 namespace Nop.Plugin.Tax.Avalara;
@@ -8,6 +11,16 @@ namespace Nop.Plugin.Tax.Avalara;
 /// </summary>
 public class AvalaraTaxDefaults
 {
+    /// <summary>
+    /// Gets the options to serialize and deserialize JSON
+    /// </summary>
+    public static JsonSerializerOptions JsonSerializerOptions { get; } = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
     /// <summary>
     /// Gets the Avalara tax provider system name
     /// </summary>

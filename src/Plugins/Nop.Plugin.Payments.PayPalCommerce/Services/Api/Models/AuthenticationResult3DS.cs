@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,13 +12,13 @@ public class AuthenticationResult3DS
     /// <summary>
     /// Gets or sets the outcome of the issuer's authentication.
     /// </summary>
-    [JsonProperty(PropertyName = "authentication_status")]
+    [JsonPropertyName("authentication_status")]
     public string AuthenticationStatus { get; set; }
 
     /// <summary>
     /// Gets or sets the status of authentication eligibility.
     /// </summary>
-    [JsonProperty(PropertyName = "enrollment_status")]
+    [JsonPropertyName("enrollment_status")]
     public string EnrollmentStatus { get; set; }
 
     #endregion

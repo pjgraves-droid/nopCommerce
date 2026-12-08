@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Tax.Avalara.ItemClassificationAPI;
 
@@ -22,7 +22,7 @@ public class CreateHSClassificationRequest : Request
     /// <summary>
     /// The id of the HS classification request. This id is created by CreateHSClassificationRequest and returned in the response
     /// </summary>
-    [JsonProperty(PropertyName = "id")]
+    [JsonPropertyName("id")]
     public string Id { get; set; }
 
     /// <summary>
@@ -31,7 +31,7 @@ public class CreateHSClassificationRequest : Request
     /// <remarks>
     /// Required
     /// </remarks>
-    [JsonProperty(PropertyName = "countryOfDestination")]
+    [JsonPropertyName("countryOfDestination")]
     public string CountryOfDestination { get; set; }
 
     /// <summary>
@@ -40,7 +40,7 @@ public class CreateHSClassificationRequest : Request
     /// <remarks>
     /// Required
     /// </remarks>
-    [JsonProperty(PropertyName = "item")]
+    [JsonPropertyName("item")]
     public ItemClassificationModel Item { get; set; }
 
     /// <summary>

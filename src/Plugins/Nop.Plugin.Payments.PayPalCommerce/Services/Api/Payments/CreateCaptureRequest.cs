@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Payments;
@@ -20,19 +20,19 @@ public class CreateCaptureRequest : Capture, IAuthorizedRequest
     /// <summary>
     /// Gets or sets the informational note about this settlement. Appears in both the payer's transaction history and the emails that the payer receives.
     /// </summary>
-    [JsonProperty(PropertyName = "note_to_payer")]
+    [JsonPropertyName("note_to_payer")]
     public string NoteToPayer { get; set; }
 
     /// <summary>
     /// Gets or sets the payment descriptor on the payer's account statement.
     /// </summary>
-    [JsonProperty(PropertyName = "soft_descriptor")]
+    [JsonPropertyName("soft_descriptor")]
     public string SoftDescriptor { get; set; }
 
     /// <summary>
     /// Gets or sets the additional payment instructions to be consider during payment processing. This processing instruction is applicable for Capturing an order or Authorizing an Order.
     /// </summary>
-    [JsonProperty(PropertyName = "payment_instruction")]
+    [JsonPropertyName("payment_instruction")]
     public PaymentInstruction PaymentInstruction { get; set; }
 
     /// <summary>

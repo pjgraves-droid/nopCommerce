@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Webhooks;
@@ -13,7 +13,7 @@ public class CreateWebhookSignatureResponse : WebhookSignature, IApiResponse
     /// <summary>
     /// Gets or sets the status of the signature verification.
     /// </summary>
-    [JsonProperty(PropertyName = "verification_status")]
+    [JsonPropertyName("verification_status")]
     public string VerificationStatus { get; set; }
 
     #endregion

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json;
 using Nop.Plugin.Shipping.UPS.Services;
 
 namespace Nop.Plugin.Shipping.UPS.API.Track;
@@ -39,9 +39,9 @@ public partial class TrackClient
         return response.TrackResponse;
     }
 
-    partial void UpdateJsonSerializerSettings(JsonSerializerSettings settings)
+    partial void UpdateJsonSerializerSettings(JsonSerializerOptions settings)
     {
-        settings.ContractResolver = new NullToEmptyStringResolver();
+        UPSJsonSerializerOptions.Configure(settings);
     }
 
     partial void ProcessResponse(HttpClient client, HttpResponseMessage response)

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,19 +12,19 @@ public class Credentials
     /// <summary>
     /// Gets or sets the REST API client id.
     /// </summary>
-    [JsonProperty(PropertyName = "client_id")]
+    [JsonPropertyName("client_id")]
     public string ClientId { get; set; }
 
     /// <summary>
     /// Gets or sets the REST API client secret.
     /// </summary>
-    [JsonProperty(PropertyName = "client_secret")]
+    [JsonPropertyName("client_secret")]
     public string ClientSecret { get; set; }
 
     /// <summary>
     /// Gets or sets the PayPal-assigned ID for the payer.
     /// </summary>
-    [JsonProperty(PropertyName = "payer_id")]
+    [JsonPropertyName("payer_id")]
     public string PayerId { get; set; }
 
     #endregion

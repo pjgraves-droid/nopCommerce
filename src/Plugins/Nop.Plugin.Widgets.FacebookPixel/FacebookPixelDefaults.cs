@@ -1,4 +1,7 @@
-﻿using Nop.Core.Caching;
+﻿using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Nop.Core.Caching;
 
 namespace Nop.Plugin.Widgets.FacebookPixel;
 
@@ -7,6 +10,24 @@ namespace Nop.Plugin.Widgets.FacebookPixel;
 /// </summary>
 public class FacebookPixelDefaults
 {
+    /// <summary>
+    /// Gets the options to serialize and deserialize JSON
+    /// </summary>
+    public static JsonSerializerOptions JsonSerializerOptions { get; } = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    /// <summary>
+    /// Gets the options to serialize JSON skipping null values
+    /// </summary>
+    public static JsonSerializerOptions JsonIgnoreNullSerializerOptions { get; } = new(JsonSerializerOptions)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
+
     /// <summary>
     /// Gets the plugin system name
     /// </summary>

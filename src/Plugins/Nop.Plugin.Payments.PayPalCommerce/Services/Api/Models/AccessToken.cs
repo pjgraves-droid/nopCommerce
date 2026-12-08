@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,43 +12,43 @@ public class AccessToken
     /// <summary>
     /// Gets or sets the token
     /// </summary>
-    [JsonProperty(PropertyName = "access_token")]
+    [JsonPropertyName("access_token")]
     public string Token { get; set; }
 
     /// <summary>
     /// Gets or sets the token type
     /// </summary>
-    [JsonProperty(PropertyName = "token_type")]
+    [JsonPropertyName("token_type")]
     public string TokenType { get; set; }
 
     /// <summary>
     /// Gets or sets the application id
     /// </summary>
-    [JsonProperty(PropertyName = "app_id")]
+    [JsonPropertyName("app_id")]
     public string AppId { get; set; }
 
     /// <summary>
     /// Gets or sets the user ID token
     /// </summary>
-    [JsonProperty(PropertyName = "id_token")]
+    [JsonPropertyName("id_token")]
     public string UserIdToken { get; set; }
 
     /// <summary>
     /// Gets or sets the scope
     /// </summary>
-    [JsonProperty(PropertyName = "scope")]
+    [JsonPropertyName("scope")]
     public string Scope { get; set; }
 
     /// <summary>
     /// Gets or sets the nonce
     /// </summary>
-    [JsonProperty(PropertyName = "nonce")]
+    [JsonPropertyName("nonce")]
     public string Nonce { get; set; }
 
     /// <summary>
     /// Gets or sets the time (in seconds) until the access token expires
     /// </summary>
-    [JsonProperty(PropertyName = "expires_in")]
+    [JsonPropertyName("expires_in")]
     public int ExpiresIn { get; set; }
 
     /// <summary>

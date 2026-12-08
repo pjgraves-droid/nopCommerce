@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,7 +12,7 @@ public class StatusDetails
     /// <summary>
     /// Gets or sets the reason why the transaction is in the particular status.
     /// </summary>
-    [JsonProperty(PropertyName = "reason")]
+    [JsonPropertyName("reason")]
     public string Reason { get; set; }
 
     #endregion

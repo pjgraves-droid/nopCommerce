@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,7 +12,7 @@ public class PaymentTokenMetadata
     /// <summary>
     /// Gets or sets the related order ID.
     /// </summary>
-    [JsonProperty(PropertyName = "order_id")]
+    [JsonPropertyName("order_id")]
     public string OrderId { get; set; }
 
     #endregion

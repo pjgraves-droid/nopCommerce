@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Misc.Brevo.MarketingAutomation;
 
@@ -11,25 +11,25 @@ public class TrackEventRequest : Request
     /// <summary>
     /// Gets or sets the email address of the user
     /// </summary>
-    [JsonProperty(PropertyName = "email")]
+    [JsonPropertyName("email")]
     public string Email { get; set; }
 
     /// <summary>
     /// Gets or sets the event name
     /// </summary>
-    [JsonProperty(PropertyName = "event")]
+    [JsonPropertyName("event")]
     public string EventName { get; set; }
 
     /// <summary>
     /// Gets or sets the object that contents all custom fields. Keep in mind that those user properties will populate your database on the Marketing Automation platform to create rich scenarios
     /// </summary>
-    [JsonProperty(PropertyName = "properties")]
+    [JsonPropertyName("properties")]
     public object Properties { get; set; }
 
     /// <summary>
     /// Gets or sets the object that contents all additional data, it has three filed id of type string contain a unique number and data which contain information which which one can be send in smtp template
     /// </summary>
-    [JsonProperty(PropertyName = "eventdata")]
+    [JsonPropertyName("eventdata")]
     public object EventData { get; set; }
 
     /// <summary>

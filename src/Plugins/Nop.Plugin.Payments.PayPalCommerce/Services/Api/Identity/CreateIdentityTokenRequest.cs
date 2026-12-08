@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Identity;
 
@@ -13,7 +13,7 @@ public class CreateIdentityTokenRequest : IAuthorizedRequest
     /// <summary>
     /// Gets or sets the unique ID for a customer in merchant's system of records
     /// </summary>
-    [JsonProperty(PropertyName = "customer_id")]
+    [JsonPropertyName("customer_id")]
     public string CustomerId { get; set; }
 
     /// <summary>

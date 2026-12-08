@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Authentication;
 
@@ -25,31 +25,31 @@ public class GetAccessTokenRequest : IApiRequest
     /// <summary>
     /// Gets or sets the grant type
     /// </summary>
-    [JsonProperty(PropertyName = "grant_type")]
+    [JsonPropertyName("grant_type")]
     public string GrantType { get; set; }
 
     /// <summary>
     /// Gets or sets the code
     /// </summary>
-    [JsonProperty(PropertyName = "code")]
+    [JsonPropertyName("code")]
     public string Code { get; set; }
 
     /// <summary>
     /// Gets or sets the code verifier
     /// </summary>
-    [JsonProperty(PropertyName = "code_verifier")]
+    [JsonPropertyName("code_verifier")]
     public string CodeVerifier { get; set; }
 
     /// <summary>
     /// Gets or sets the response type
     /// </summary>
-    [JsonProperty(PropertyName = "response_type")]
+    [JsonPropertyName("response_type")]
     public string ResponseType { get; set; }
 
     /// <summary>
     /// Gets or sets the target customer id
     /// </summary>
-    [JsonProperty(PropertyName = "target_customer_id")]
+    [JsonPropertyName("target_customer_id")]
     public string TargetCustomerId { get; set; }
 
     /// <summary>

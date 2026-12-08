@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,7 +12,7 @@ public class VerificationInstruction
     /// <summary>
     /// Gets or sets the method used for card verification.
     /// </summary>
-    [JsonProperty(PropertyName = "method")]
+    [JsonPropertyName("method")]
     public string Method { get; set; }
 
     #endregion

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Webhooks;
@@ -13,7 +13,7 @@ public class GetWebhooksResponse : IApiResponse
     /// <summary>
     /// Gets or sets the array of webhooks.
     /// </summary>
-    [JsonProperty(PropertyName = "webhooks")]
+    [JsonPropertyName("webhooks")]
     public List<Webhook> Webhooks { get; set; }
 
     #endregion

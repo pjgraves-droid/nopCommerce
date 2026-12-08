@@ -1,4 +1,5 @@
-﻿using Nop.Plugin.Shipping.UPS.Services;
+﻿using System.Text.Json;
+using Nop.Plugin.Shipping.UPS.Services;
 
 namespace Nop.Plugin.Shipping.UPS.API.OAuth;
 
@@ -23,6 +24,11 @@ public partial class OAuthClient
     public virtual Task<GenerateTokenSuccessResponse> GenerateTokenAsync()
     {
         return GenerateTokenAsync(null, new Body(), CancellationToken.None);
+    }
+
+    partial void UpdateJsonSerializerSettings(JsonSerializerOptions settings)
+    {
+        UPSJsonSerializerOptions.Configure(settings, nullToEmptyStrings: false);
     }
 
     partial void ProcessResponse(HttpClient client, HttpResponseMessage response)

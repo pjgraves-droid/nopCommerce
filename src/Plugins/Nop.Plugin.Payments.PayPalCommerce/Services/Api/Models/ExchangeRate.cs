@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,19 +12,19 @@ public class ExchangeRate
     /// <summary>
     /// Gets or sets the source currency from which to convert an amount.
     /// </summary>
-    [JsonProperty(PropertyName = "source_currency")]
+    [JsonPropertyName("source_currency")]
     public string SourceCurrency { get; set; }
 
     /// <summary>
     /// Gets or sets the target currency to which to convert an amount.
     /// </summary>
-    [JsonProperty(PropertyName = "target_currency")]
+    [JsonPropertyName("target_currency")]
     public string TargetCurrency { get; set; }
 
     /// <summary>
     /// Gets or sets the target currency amount. Equivalent to one unit of the source currency. Formatted as integer or decimal value with one to 15 digits to the right of the decimal point.
     /// </summary>
-    [JsonProperty(PropertyName = "value")]
+    [JsonPropertyName("value")]
     public string Value { get; set; }
 
     #endregion

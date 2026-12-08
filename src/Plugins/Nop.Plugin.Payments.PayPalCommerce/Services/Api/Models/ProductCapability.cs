@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,19 +12,19 @@ public class ProductCapability
     /// <summary>
     /// Gets or sets the name of the capability.
     /// </summary>
-    [JsonProperty(PropertyName = "name")]
+    [JsonPropertyName("name")]
     public string Name { get; set; }
 
     /// <summary>
     /// Gets or sets the status of the capability.
     /// </summary>
-    [JsonProperty(PropertyName = "status")]
+    [JsonPropertyName("status")]
     public string Status { get; set; }
 
     /// <summary>
     /// Gets or sets the array of limitations on the capability.
     /// </summary>
-    [JsonProperty(PropertyName = "limits")]
+    [JsonPropertyName("limits")]
     public List<ProductCapabilityLimit> Limits { get; set; }
 
     #endregion

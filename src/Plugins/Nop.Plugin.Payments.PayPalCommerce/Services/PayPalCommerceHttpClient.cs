@@ -1,6 +1,5 @@
 ﻿using System.Text;
 using Microsoft.Net.Http.Headers;
-using Newtonsoft.Json;
 using Nop.Core;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Authentication;
@@ -83,7 +82,7 @@ public class PayPalCommerceHttpClient
         where TRequest : IApiRequest where TResponse : IApiResponse
     {
         //prepare request body, content is always JSON except for access token requests
-        var requestString = JsonConvert.SerializeObject(request, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+        var requestString = PayPalCommerceJsonSerializer.Serialize(request, PayPalCommerceJsonSerializer.IgnoreNullOptions);
         var requestContent = request is GetAccessTokenRequest accessTokenRequest
             ? new FormUrlEncodedContent(PayPalCommerceServiceManager.ObjectToDictionary(accessTokenRequest))
             : (ByteArrayContent)new StringContent(requestString, Encoding.Default, MimeTypes.ApplicationJson);
@@ -134,12 +133,12 @@ public class PayPalCommerceHttpClient
             if (typeof(TResponse) == typeof(EmptyResponse))
                 return default;
 
-            return JsonConvert.DeserializeObject<TResponse>(responseString ?? string.Empty) ?? default;
+            return PayPalCommerceJsonSerializer.Deserialize<TResponse>(responseString) ?? default;
         }
 
         //failed request processing
         var error = $"Failed request ({httpResponse.StatusCode})";
-        var identityErrorResponse = JsonConvert.DeserializeObject<IdentityErrorResponse>(responseString ?? string.Empty);
+        var identityErrorResponse = PayPalCommerceJsonSerializer.Deserialize<IdentityErrorResponse>(responseString);
         if (!string.IsNullOrEmpty(identityErrorResponse?.Error))
         {
             var description = !string.IsNullOrEmpty(identityErrorResponse.ErrorDescription)
@@ -148,11 +147,11 @@ public class PayPalCommerceHttpClient
             error += $": {description}";
         }
 
-        var errorResponse = JsonConvert.DeserializeObject<ErrorResponse>(responseString ?? string.Empty);
+        var errorResponse = PayPalCommerceJsonSerializer.Deserialize<ErrorResponse>(responseString);
         if (!string.IsNullOrEmpty(errorResponse?.Name))
         {
             error += $": {(!string.IsNullOrEmpty(errorResponse.Message) ? errorResponse.Message : errorResponse.Name)}";
-            error += $"{Environment.NewLine}{JsonConvert.SerializeObject(errorResponse, Formatting.Indented)}";
+            error += $"{Environment.NewLine}{PayPalCommerceJsonSerializer.Serialize(errorResponse, PayPalCommerceJsonSerializer.IndentedOptions)}";
         }
 
         throw new NopException("Failed request", new NopException(error));

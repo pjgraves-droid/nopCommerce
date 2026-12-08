@@ -29,7 +29,7 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
 #pragma warning restore 8618
 
         private System.Net.Http.HttpClient _httpClient;
-        private static System.Lazy<Newtonsoft.Json.JsonSerializerSettings> _settings = new System.Lazy<Newtonsoft.Json.JsonSerializerSettings>(CreateSerializerSettings, true);
+        private static System.Lazy<System.Text.Json.JsonSerializerOptions> _settings = new System.Lazy<System.Text.Json.JsonSerializerOptions>(CreateSerializerSettings, true);
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
         public RateClient(System.Net.Http.HttpClient httpClient)
@@ -39,9 +39,9 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
             _httpClient = httpClient;
         }
 
-        private static Newtonsoft.Json.JsonSerializerSettings CreateSerializerSettings()
+        private static System.Text.Json.JsonSerializerOptions CreateSerializerSettings()
         {
-            var settings = new Newtonsoft.Json.JsonSerializerSettings();
+            var settings = new System.Text.Json.JsonSerializerOptions();
             UpdateJsonSerializerSettings(settings);
             return settings;
         }
@@ -57,9 +57,9 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
             }
         }
 
-        protected Newtonsoft.Json.JsonSerializerSettings JsonSerializerSettings { get { return _settings.Value; } }
+        protected System.Text.Json.JsonSerializerOptions JsonSerializerSettings { get { return _settings.Value; } }
 
-        static partial void UpdateJsonSerializerSettings(Newtonsoft.Json.JsonSerializerSettings settings);
+        static partial void UpdateJsonSerializerSettings(System.Text.Json.JsonSerializerOptions settings);
 
         partial void PrepareRequest(System.Net.Http.HttpClient client, System.Net.Http.HttpRequestMessage request, string url);
         partial void PrepareRequest(System.Net.Http.HttpClient client, System.Net.Http.HttpRequestMessage request, System.Text.StringBuilder urlBuilder);
@@ -140,7 +140,7 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
 
                     if (transactionSrc != null)
                         request_.Headers.TryAddWithoutValidation("transactionSrc", ConvertToString(transactionSrc, System.Globalization.CultureInfo.InvariantCulture));
-                    var json_ = Newtonsoft.Json.JsonConvert.SerializeObject(body, _settings.Value);
+                    var json_ = System.Text.Json.JsonSerializer.Serialize(body, _settings.Value);
                     var content_ = new System.Net.Http.StringContent(json_);
                     content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
                     request_.Content = content_;
@@ -343,7 +343,7 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
 
                     if (transactionSrc != null)
                         request_.Headers.TryAddWithoutValidation("transactionSrc", ConvertToString(transactionSrc, System.Globalization.CultureInfo.InvariantCulture));
-                    var json_ = Newtonsoft.Json.JsonConvert.SerializeObject(body, _settings.Value);
+                    var json_ = System.Text.Json.JsonSerializer.Serialize(body, _settings.Value);
                     var content_ = new System.Net.Http.StringContent(json_);
                     content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
                     request_.Content = content_;
@@ -484,10 +484,10 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
                 var responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                 try
                 {
-                    var typedBody = Newtonsoft.Json.JsonConvert.DeserializeObject<T>(responseText, JsonSerializerSettings);
+                    var typedBody = System.Text.Json.JsonSerializer.Deserialize<T>(responseText, JsonSerializerSettings);
                     return new ObjectResponseResult<T>(typedBody, responseText);
                 }
-                catch (Newtonsoft.Json.JsonException exception)
+                catch (System.Text.Json.JsonException exception)
                 {
                     var message = "Could not deserialize the response body string as " + typeof(T).FullName + ".";
                     throw new ApiException(message, (int)response.StatusCode, responseText, headers, exception);
@@ -498,15 +498,12 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
                 try
                 {
                     using (var responseStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                    using (var streamReader = new System.IO.StreamReader(responseStream))
-                    using (var jsonTextReader = new Newtonsoft.Json.JsonTextReader(streamReader))
                     {
-                        var serializer = Newtonsoft.Json.JsonSerializer.Create(JsonSerializerSettings);
-                        var typedBody = serializer.Deserialize<T>(jsonTextReader);
+                        var typedBody = await System.Text.Json.JsonSerializer.DeserializeAsync<T>(responseStream, JsonSerializerSettings, cancellationToken).ConfigureAwait(false);
                         return new ObjectResponseResult<T>(typedBody, string.Empty);
                     }
                 }
-                catch (Newtonsoft.Json.JsonException exception)
+                catch (System.Text.Json.JsonException exception)
                 {
                     var message = "Could not deserialize the response body stream as " + typeof(T).FullName + ".";
                     throw new ApiException(message, (int)response.StatusCode, string.Empty, headers, exception);
@@ -575,13 +572,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RATERequestWrapper
     {
-        [Newtonsoft.Json.JsonProperty("RateRequest", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("RateRequest")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RateRequest RateRequest { get; set; } = new RateRequest();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -596,13 +594,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RATEResponseWrapper
     {
-        [Newtonsoft.Json.JsonProperty("RateResponse", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("RateResponse")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RateResponse RateResponse { get; set; } = new RateResponse();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -617,23 +616,27 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RateRequest
     {
-        [Newtonsoft.Json.JsonProperty("Request", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Request")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RateRequest_Request Request { get; set; } = new RateRequest_Request();
 
-        [Newtonsoft.Json.JsonProperty("PickupType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PickupType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RateRequest_PickupType PickupType { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("CustomerClassification", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("CustomerClassification")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RateRequest_CustomerClassification CustomerClassification { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Shipment", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Shipment")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RateRequest_Shipment Shipment { get; set; } = new RateRequest_Shipment();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -658,7 +661,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>Rate is the only valid request option for UPS Ground Freight Pricing requests.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RequestOption", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("RequestOption")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(15, MinimumLength = 1)]
         public string RequestOption { get; set; }
@@ -666,16 +670,18 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Indicates Rate API to display the new release features in Rate API response based on Rate release. See the What's New section for the latest Rate release. Supported values: 1601, 1607, 1701, 1707, 2108, 2205
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SubVersion", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SubVersion")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(4, MinimumLength = 4)]
         public string SubVersion { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("TransactionReference", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TransactionReference")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Request_TransactionReference TransactionReference { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -693,13 +699,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// May be used to synchronize request/response pairs. Information in the request element is echoed back in the response.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CustomerContext", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("CustomerContext")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(512, MinimumLength = 1)]
         public string CustomerContext { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -717,7 +724,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Pickup Type Code.  Valid values: 01 - Daily Pickup (Default - used when an invalid pickup type code is provided)03 - Customer Counter06 - One Time Pickup19 - Letter Center20 - Air Service CenterLength is not validated. When negotiated rates are requested, 07 (onCallAir) will be ignored.Refer to the Rate Types Table in the Appendix for rate type based on Pickup Type and Customer Classification Code.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Code { get; set; }
@@ -725,13 +733,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Pickup Type Description.  Ignored if provided in the Request.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -749,7 +758,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Customer classification code.  Valid values:00 -  Rates Associated with Shipper Number01 -  Daily Rates04 -  Retail Rates05 - Regional Rates06 - General List Rates53 -  Standard List RatesLength is not validated.If customer classification code is not a valid value please refer to Rate Types Table on page 11.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Code { get; set; }
@@ -757,13 +767,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Customer classification description of the code above.  Ignored if provided in the Request. Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -781,105 +792,129 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The time that the request was made from the originating system. UTC time down to milliseconds. Example - 2016-07-14T12:01:33.999  Applicable only for HazMat request and with subversion greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("OriginRecordTransactionTimestamp", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("OriginRecordTransactionTimestamp")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string OriginRecordTransactionTimestamp { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Shipper", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Shipper")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public Shipment_Shipper Shipper { get; set; } = new Shipment_Shipper();
 
-        [Newtonsoft.Json.JsonProperty("ShipTo", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipTo")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public Shipment_ShipTo ShipTo { get; set; } = new Shipment_ShipTo();
 
-        [Newtonsoft.Json.JsonProperty("ShipFrom", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipFrom")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_ShipFrom ShipFrom { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("AlternateDeliveryAddress", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AlternateDeliveryAddress")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_AlternateDeliveryAddress AlternateDeliveryAddress { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ShipmentIndicationType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipmentIndicationType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<Shipment_ShipmentIndicationType> ShipmentIndicationType { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("PaymentDetails", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PaymentDetails")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_PaymentDetails PaymentDetails { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("FRSPaymentInformation", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("FRSPaymentInformation")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_FRSPaymentInformation FRSPaymentInformation { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("FreightShipmentInformation", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("FreightShipmentInformation")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_FreightShipmentInformation FreightShipmentInformation { get; set; }
 
         /// <summary>
         /// Goods Not In Free Circulation indicator.  This is an empty tag, any value inside is ignored. This indicator is invalid for a package type of UPS Letter and DocumentsOnly.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("GoodsNotInFreeCirculationIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("GoodsNotInFreeCirculationIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string GoodsNotInFreeCirculationIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Service", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Service")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_Service Service { get; set; }
 
         /// <summary>
         /// Total number of pieces in all pallets. Required for UPS Worldwide Express Freight and UPS Worldwide Express Freight Midday shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("NumOfPieces", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("NumOfPieces")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string NumOfPieces { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ShipmentTotalWeight", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipmentTotalWeight")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_ShipmentTotalWeight ShipmentTotalWeight { get; set; }
 
         /// <summary>
         /// Valid values are Document and Non-document. If the indicator is present then the value is Document else Non-Document. Note: Not applicable for FRS rating  requests.  Empty Tag.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DocumentsOnlyIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DocumentsOnlyIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string DocumentsOnlyIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Package", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Package")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<Shipment_Package> Package { get; set; } = new System.Collections.ObjectModel.Collection<Shipment_Package>();
 
-        [Newtonsoft.Json.JsonProperty("ShipmentServiceOptions", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipmentServiceOptions")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_ShipmentServiceOptions ShipmentServiceOptions { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ShipmentRatingOptions", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipmentRatingOptions")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_ShipmentRatingOptions ShipmentRatingOptions { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("InvoiceLineTotal", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("InvoiceLineTotal")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_InvoiceLineTotal InvoiceLineTotal { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. RatingMethodRequestedIndicator is an indicator. If present, Billable Weight Calculation method and Rating Method information would be returned in response.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RatingMethodRequestedIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RatingMethodRequestedIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string RatingMethodRequestedIndicator { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. TaxInformationIndicator is an indicator. The Tax related information includes any type of Taxes, corresponding Monetary Values, Total Charges with Taxes and disclaimers (if applicable) would be returned in response.  If present, any taxes that may be applicable to a shipment would be returned in response. If this indicator is requested with NegotiatedRatesIndicator, Tax related information, if applicable, would be returned only for Negotiated Rates and not for Published Rates.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TaxInformationIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TaxInformationIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string TaxInformationIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("PromotionalDiscountInformation", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PromotionalDiscountInformation")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_PromotionalDiscountInformation PromotionalDiscountInformation { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("DeliveryTimeInformation", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DeliveryTimeInformation")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Shipment_DeliveryTimeInformation DeliveryTimeInformation { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. MasterCartonIndicator is an indicator and presence implies that shipment is Master Carton type.  If present, the shipment will be rated as a Master Carton Type. If this indicator is requested with NegotiatedRatesIndicator, rates would be returned only for Negotiated Rates and not for Published Rates.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MasterCartonIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("MasterCartonIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string MasterCartonIndicator { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. WWEShipmentIndicator is an indicator and presence implies that WWE service details requested for RequestOption=Shop or  RequestOption=Shoptimeintransit  RequestOption=Shop or  RequestOption=Shoptimeintransit
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("WWEShipmentIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("WWEShipmentIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string WWEShipmentIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -897,31 +932,35 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Shipper's name or company name.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Name", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Name")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Name { get; set; }
 
         /// <summary>
         /// Shipper's attention name.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AttentionName", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AttentionName")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string AttentionName { get; set; }
 
         /// <summary>
         /// Shipper's UPS account number.  A valid account number is required to receive negotiated rates. Optional otherwise. Cannot be present when requesting UserLevelDiscount.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ShipperNumber", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipperNumber")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 6)]
         public string ShipperNumber { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Address", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Address")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public Shipper_Address Address { get; set; } = new Shipper_Address();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -939,42 +978,47 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Shipper's street address including name and number (when applicable).  Maximum Occurrence should be three. Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AddressLine", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("AddressLine")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<string> AddressLine { get; set; } = new System.Collections.ObjectModel.Collection<string>();
 
         /// <summary>
         /// Shipper's city.  Required if country or territory does not utilize postal codes. Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("City", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("City")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(30, MinimumLength = 1)]
         public string City { get; set; }
 
         /// <summary>
         /// Shipper's state code.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("StateProvinceCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("StateProvinceCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string StateProvinceCode { get; set; }
 
         /// <summary>
         /// Shipper's postal code.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PostalCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PostalCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string PostalCode { get; set; }
 
         /// <summary>
         /// Country or Territory code. Refer to the Supported Country or Territory Tables located in Appendix.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CountryCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CountryCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string CountryCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -992,24 +1036,27 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Destination attention name or company name.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Name", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Name")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Name { get; set; }
 
         /// <summary>
         /// Destination attention name.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AttentionName", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AttentionName")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string AttentionName { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Address", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Address")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public ShipTo_Address Address { get; set; } = new ShipTo_Address();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1027,35 +1074,40 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Destination street address including name and number (when applicable).  Max Occurrence can be 3. Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AddressLine", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("AddressLine")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<string> AddressLine { get; set; } = new System.Collections.ObjectModel.Collection<string>();
 
         /// <summary>
         /// Destination city.  Required if country or territory does not utilize postal codes. Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("City", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("City")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(30, MinimumLength = 1)]
         public string City { get; set; }
 
         /// <summary>
         /// Destination state code.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("StateProvinceCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("StateProvinceCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string StateProvinceCode { get; set; }
 
         /// <summary>
         /// Destination postal code.  Required if country or territory utilizes postal codes (i.e. US and PR).
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PostalCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PostalCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string PostalCode { get; set; }
 
         /// <summary>
         /// Destination country or territory code. Refer to the Supported Country or Territory Tables located in the Appendix.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CountryCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CountryCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string CountryCode { get; set; }
@@ -1066,12 +1118,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>Note: When requesting TimeInTransit information, this indicator must be passed to determine if Three Day Select or Ground shipment is eligible for Saturday Delivery at no charge. If this indicator is not present, address will be considered as commercial. Empty Tag.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ResidentialAddressIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ResidentialAddressIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ResidentialAddressIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1089,24 +1142,27 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Origin attention name or company name.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Name", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Name")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Name { get; set; }
 
         /// <summary>
         /// Origin attention name.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AttentionName", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AttentionName")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string AttentionName { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Address", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Address")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public ShipFrom_Address Address { get; set; } = new ShipFrom_Address();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1124,14 +1180,16 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The origin street address including name and number (when applicable).  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AddressLine", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("AddressLine")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<string> AddressLine { get; set; } = new System.Collections.ObjectModel.Collection<string>();
 
         /// <summary>
         /// Origin city.  Required if country or territory does not utilize postal codes. Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("City", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("City")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(30, MinimumLength = 1)]
         public string City { get; set; }
 
@@ -1141,28 +1199,31 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>If the TaxInformationIndicator flag is present in the request, a StateProvinceCode must be entered for tax charges to be accurately calculated in the response.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("StateProvinceCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("StateProvinceCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string StateProvinceCode { get; set; }
 
         /// <summary>
         /// Origin postal code.  Required if country or territory utilizes postal codes (e.g. US and PR).
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PostalCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PostalCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string PostalCode { get; set; }
 
         /// <summary>
         /// Origin country or territory code. Refer to the Supported Country or Territory Tables located in the Appendix.  Required, but defaults to US.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CountryCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CountryCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string CountryCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1185,16 +1246,18 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// UPS Access Point location name.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Name", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Name")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string Name { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Address", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Address")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public AlternateDeliveryAddress_Address Address { get; set; } = new AlternateDeliveryAddress_Address();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1212,35 +1275,40 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The UPS Access Point's street address, including name and number (when applicable).  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AddressLine", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("AddressLine")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<string> AddressLine { get; set; } = new System.Collections.ObjectModel.Collection<string>();
 
         /// <summary>
         /// UPS Access Point city.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("City", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("City")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(30, MinimumLength = 1)]
         public string City { get; set; }
 
         /// <summary>
         /// UPS Access Point State or Province code.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("StateProvinceCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("StateProvinceCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string StateProvinceCode { get; set; }
 
         /// <summary>
         /// UPS Access Point Postal code.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PostalCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PostalCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string PostalCode { get; set; }
 
         /// <summary>
         /// UPS Access Point country or territory code.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CountryCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CountryCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string CountryCode { get; set; }
@@ -1248,7 +1316,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored.This field is a flag to indicate if the Alternate Delivery location is a residential location. True if ResidentialAddressIndicator tag exists.  For future use.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ResidentialAddressIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ResidentialAddressIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ResidentialAddressIndicator { get; set; }
 
         /// <summary>
@@ -1261,12 +1330,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- 02 - UPS Access Point™ Delivery
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("POBoxIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("POBoxIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string POBoxIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1289,7 +1359,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- 02 - UPS Access Point™ Delivery
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Code { get; set; }
@@ -1297,13 +1368,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Description for Shipment Indication Type.  Length is not Validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1318,19 +1390,21 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Shipment_PaymentDetails
     {
-        [Newtonsoft.Json.JsonProperty("ShipmentCharge", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipmentCharge")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<PaymentDetails_ShipmentCharge> ShipmentCharge { get; set; } = new System.Collections.ObjectModel.Collection<PaymentDetails_ShipmentCharge>();
 
         /// <summary>
         /// Split Duty VAT Indicator. The presence indicates the payer specified for Transportation Charges will pay transportation charges and any duties that apply to the shipment. The payer specified for Duties and Taxes will pay the VAT (Value-Added Tax) only.  Empty Tag. The payment method for Transportation charges must be UPS account. The UPS account must be a daily pickup account or an occasional account.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SplitDutyVATIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SplitDutyVATIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SplitDutyVATIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1348,29 +1422,34 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Values are 01 = Transportation, 02 = Duties and Taxes
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Type", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Type")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Type { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("BillShipper", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("BillShipper")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentCharge_BillShipper BillShipper { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("BillReceiver", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("BillReceiver")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentCharge_BillReceiver BillReceiver { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("BillThirdParty", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("BillThirdParty")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentCharge_BillThirdParty BillThirdParty { get; set; }
 
         /// <summary>
         /// Consignee Billing payment option indicator. The presence indicates consignee billing option is selected. The absence indicates one of the other payment options is selected.  Empty Tag. This element or its sibling element, BillShipper, BillReceiver or BillThirdParty, must be present but no more than one can be present. This billing option is valid for a shipment charge type of Transportation only. Only applies to US/PR and PR/US shipment origins and destination.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ConsigneeBilledIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ConsigneeBilledIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ConsigneeBilledIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1388,14 +1467,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// UPS account number  Must be the same UPS account number as the one provided in Shipper/ShipperNumber.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AccountNumber", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("AccountNumber")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 6)]
         public string AccountNumber { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1413,17 +1493,19 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The UPS account number.  The account must be a valid UPS account number that is active. For US, PR and CA accounts, the account must be a daily pickup account, an occasional account, a customer B.I.N account, or a dropper shipper account. All other accounts must be either a daily pickup account, an occasional account, a drop shipper account, or a non-shipping account.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AccountNumber", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("AccountNumber")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 6)]
         public string AccountNumber { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Address", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Address")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public BillReceiver_Address Address { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1441,13 +1523,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The postal code for the UPS account's pickup address. The pickup postal code was entered in the UPS system when the account was set-up.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PostalCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PostalCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string PostalCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1465,18 +1548,20 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The UPS account number of the third party shipper.  The account must be a valid UPS account number that is active. For US, PR and CA accounts, the account must be either a daily pickup account, an occasional account, or a customer B.I.N account, or a drop shipper account. All other accounts must be either a daily pickup account, an occasional account, a drop shipper account, or a non-shipping account.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AccountNumber", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("AccountNumber")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 6)]
         public string AccountNumber { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Address", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Address")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public BillThirdParty_Address Address { get; set; } = new BillThirdParty_Address();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1494,41 +1579,46 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The origin street address including name and number (when applicable).
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AddressLine", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AddressLine")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<string> AddressLine { get; set; }
 
         /// <summary>
         /// Origin city.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("City", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("City")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(30, MinimumLength = 1)]
         public string City { get; set; }
 
         /// <summary>
         /// Origin state code.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("StateProvinceCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("StateProvinceCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string StateProvinceCode { get; set; }
 
         /// <summary>
         /// Origin postal code. The postal code must be the same as the UPS account pickup address postal code. Required for United States and Canadian UPS accounts and/or if the UPS account pickup address has a postal code. If the UPS account's pickup country or territory is US or Puerto Rico, the postal code is 5 or 9 digits. The character '-' may be used to separate the first five digits and the last four digits. If the UPS account's pickup country or territory is CA, the postal code is 6 alphanumeric characters whose format is A#A#A# where A is an uppercase letter and # is a digit.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PostalCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PostalCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string PostalCode { get; set; }
 
         /// <summary>
         /// Origin country or territory code. Refer to the Supported Country or Territory Tables located in the Appendix.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CountryCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CountryCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string CountryCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1543,23 +1633,26 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Shipment_FRSPaymentInformation
     {
-        [Newtonsoft.Json.JsonProperty("Type", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Type")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public FRSPaymentInformation_Type Type { get; set; } = new FRSPaymentInformation_Type();
 
         /// <summary>
         /// UPS Account Number.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AccountNumber", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AccountNumber")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 6)]
         public string AccountNumber { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Address", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Address")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public FRSPaymentInformation_Address Address { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1577,7 +1670,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Payer Type code for FRS Rate request. Valid Values are: 01 = Prepaid 02 = FreightCollect 03 = BillThirdParty
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string Code { get; set; }
@@ -1585,13 +1679,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Text description of the code representing the GFP payment type.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1609,21 +1704,23 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Postal Code for UPS accounts billing address.  Postal Code  may be present when the FRS Payment Information type = 02 and type = 03.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PostalCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PostalCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string PostalCode { get; set; }
 
         /// <summary>
         /// Country or Territory code for the  UPS accounts &amp; billing address.  Country or Territory Code is required when the FRS Payment Information type = 02 and type= 03.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CountryCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CountryCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string CountryCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1638,18 +1735,20 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Shipment_FreightShipmentInformation
     {
-        [Newtonsoft.Json.JsonProperty("FreightDensityInfo", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("FreightDensityInfo")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public FreightShipmentInformation_FreightDensityInfo FreightDensityInfo { get; set; }
 
         /// <summary>
         /// The presence of the tag indicates that the  rate request is density based.For Density Based Rating (DBR), the customer must have DBR Contract Service.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DensityEligibleIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DensityEligibleIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string DensityEligibleIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1667,19 +1766,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The presence of the AdjustedHeightIndicator allows UPS to do height reduction adjustment for density based rate request.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AdjustedHeightIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AdjustedHeightIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string AdjustedHeightIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("AdjustedHeight", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AdjustedHeight")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public FreightDensityInfo_AdjustedHeight AdjustedHeight { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("HandlingUnits", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("HandlingUnits")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<FreightDensityInfo_HandlingUnits> HandlingUnits { get; set; } = new System.Collections.ObjectModel.Collection<FreightDensityInfo_HandlingUnits>();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1697,18 +1799,20 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Adjusted Height value for the handling unit.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Value", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Value")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string Value { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public AdjustedHeight_UnitOfMeasurement UnitOfMeasurement { get; set; } = new AdjustedHeight_UnitOfMeasurement();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1726,7 +1830,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Code associated with Unit of Measurement for the Adjusted height. Valid value is IN  Unit of measurement code for Adjusted height is validated only when Handling unit type is SKD = Skid or PLT = Pallet.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
         public string Code { get; set; }
@@ -1734,14 +1839,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Description for Code associated with Unit of Measurement for the Adjusted height.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1759,22 +1865,25 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Handling Unit Quantity for Density based rating.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Quantity", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Quantity")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string Quantity { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Type", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Type")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public HandlingUnits_Type Type { get; set; } = new HandlingUnits_Type();
 
-        [Newtonsoft.Json.JsonProperty("Dimensions", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Dimensions")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public HandlingUnits_Dimensions Dimensions { get; set; } = new HandlingUnits_Dimensions();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1792,7 +1901,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The code associated with Handling Unit Type.  Valid values: SKD = Skid CBY = CarboyPLT = PalletTOT = TotesLOO = LooseOTH = Other
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string Code { get; set; }
@@ -1800,13 +1910,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// A description of the code for the Handling Unit type.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1821,14 +1932,16 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class HandlingUnits_Dimensions
     {
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public HandlingUnits_UnitOfMeasurement UnitOfMeasurement { get; set; } = new HandlingUnits_UnitOfMeasurement();
 
         /// <summary>
         /// The length of the line item used to determine dimensional weight.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Length", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Length")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string Length { get; set; }
@@ -1836,7 +1949,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The width of the line item used to determine dimensional weight.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Width", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Width")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string Width { get; set; }
@@ -1844,14 +1958,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The height of the line item used to determine dimensional weight.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Height", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Height")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string Height { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1869,7 +1984,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Code for UnitOfMeasurement for the line item dimension. Valid value - IN = Inches
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
         public string Code { get; set; }
@@ -1877,14 +1993,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Description for UnitOfMeasurement for the line item dimension.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1907,7 +2024,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- CM
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
         public string Code { get; set; }
@@ -1915,14 +2033,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Text description of the code representing the UnitOfMeasurement associated with the package.  This element is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1964,7 +2083,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>Required for Rating and ignored for Shopping.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string Code { get; set; }
@@ -1972,13 +2092,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// A text description of the UPS Service associated with the shipment.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -1993,20 +2114,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Shipment_ShipmentTotalWeight
     {
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public ShipmentTotalWeight_UnitOfMeasurement UnitOfMeasurement { get; set; } = new ShipmentTotalWeight_UnitOfMeasurement();
 
         /// <summary>
         /// Non-zero total weight of all packages in the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Weight", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Weight")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Weight { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2029,7 +2152,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- KGS = Kilograms.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string Code { get; set; }
@@ -2037,14 +2161,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Text description of the code representing the unit of measure associated with the shipment weight.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2059,57 +2184,69 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Shipment_Package
     {
-        [Newtonsoft.Json.JsonProperty("PackagingType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackagingType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Package_PackagingType PackagingType { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Dimensions", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Dimensions")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Package_Dimensions Dimensions { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("DimWeight", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DimWeight")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Package_DimWeight DimWeight { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("PackageWeight", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackageWeight")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Package_PackageWeight PackageWeight { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Commodity", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Commodity")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Package_Commodity Commodity { get; set; }
 
         /// <summary>
         /// This element does not require a value and if one is entered it will be ignored.  If present, it indicates the shipment will be categorized as a Large Package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("LargePackageIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("LargePackageIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string LargePackageIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("PackageServiceOptions", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackageServiceOptions")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Package_PackageServiceOptions PackageServiceOptions { get; set; }
 
         /// <summary>
         /// A flag indicating if the packages require additional handling. True if AdditionalHandlingIndicator tag exists; false otherwise. Additional Handling indicator indicates it's a non-corrugated package.  Empty Tag.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AdditionalHandlingIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AdditionalHandlingIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string AdditionalHandlingIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("SimpleRate", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SimpleRate")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Package_SimpleRate SimpleRate { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("UPSPremier", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("UPSPremier")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Package_UPSPremier UPSPremier { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. It indicates if packge is oversized.  Applicable for UPS Worldwide Economy DDU service
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("OversizeIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("OversizeIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string OversizeIndicator { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. It indicates if packge is qualified for minimum billable weight.  Applicable for UPS Worldwide Economy DDU service
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MinimumBillableWeightIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("MinimumBillableWeightIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string MinimumBillableWeightIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2142,7 +2279,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>For FRS rating requests the only valid value is customer supplied packaging “02”.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Code { get; set; }
@@ -2150,13 +2288,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// A text description of the code for the UPS packaging type associated with the shipment.  Length is not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2171,7 +2310,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Package_Dimensions
     {
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public Dimensions_UnitOfMeasurement UnitOfMeasurement { get; set; } = new Dimensions_UnitOfMeasurement();
 
@@ -2181,7 +2321,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>6 digits in length with 2 digits of significance after the decimal point.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Length", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Length")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string Length { get; set; }
@@ -2192,7 +2333,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>6 digits in length with 2 digits of significance after the decimal point.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Width", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Width")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string Width { get; set; }
@@ -2203,14 +2345,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>6 digits in length with 2 digits of significance after the decimal point.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Height", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Height")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string Height { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2225,19 +2368,21 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Package_DimWeight
     {
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public DimWeight_UnitOfMeasurement UnitOfMeasurement { get; set; }
 
         /// <summary>
         /// Dimensional weight of the package. Decimal values are not accepted, however there is one implied decimal place for values in this field (i.e. 115 = 11.5).
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Weight", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Weight")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 6)]
         public string Weight { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2260,7 +2405,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- KGS - Kilograms.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string Code { get; set; }
@@ -2268,14 +2414,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Text description of the code representing the unit of measure associated with the package weight.  Length and value are not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2290,21 +2437,23 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Package_PackageWeight
     {
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public PackageWeight_UnitOfMeasurement UnitOfMeasurement { get; set; } = new PackageWeight_UnitOfMeasurement();
 
         /// <summary>
         /// Actual package weight.  Weight accepted for letters/envelopes.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Weight", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Weight")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 6)]
         public string Weight { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2330,7 +2479,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- OZS - Ounces
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string Code { get; set; }
@@ -2338,14 +2488,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Text description of the code representing the unit of measure associated with the package weight.  Length and value are not validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2363,17 +2514,19 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Freight Classification. Freight class partially determines the freight rate for the article.  See Appendix of the Rating Ground Freight Web Services Developers Guide for list of Freight classes. For GFP Only.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("FreightClass", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("FreightClass")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 10)]
         public string FreightClass { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("NMFC", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("NMFC")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Commodity_NMFC NMFC { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2391,7 +2544,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Value of NMFC Prime. Contact your service representative if you need information concerning NMFC Codes.  Required if NMFC Container is present. For GFP Only.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PrimeCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("PrimeCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 4)]
         public string PrimeCode { get; set; }
@@ -2399,13 +2553,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Value of NMFC Sub. Contact your service representative if you need information concerning NMFC Codes.  Needs to be provided when the SubCode associated with the PrimeCode is other than 00. API defaults the sub value to 00 if not provided. If provided the Sub Code should be associated with the PrimeCode of the NMFC.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SubCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SubCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string SubCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2420,40 +2575,49 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Package_PackageServiceOptions
     {
-        [Newtonsoft.Json.JsonProperty("DeliveryConfirmation", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DeliveryConfirmation")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public PackageServiceOptions_DeliveryConfirmation DeliveryConfirmation { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("AccessPointCOD", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AccessPointCOD")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public PackageServiceOptions_AccessPointCOD AccessPointCOD { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("COD", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("COD")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public PackageServiceOptions_COD COD { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("DeclaredValue", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DeclaredValue")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public PackageServiceOptions_DeclaredValue DeclaredValue { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ShipperDeclaredValue", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipperDeclaredValue")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public PackageServiceOptions_ShipperDeclaredValue ShipperDeclaredValue { get; set; }
 
         /// <summary>
         /// The presence indicates that the package may be released by driver without a signature from the consignee.  Empty Tag. Only available for US50/PR to US50/PR packages without return service.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ShipperReleaseIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipperReleaseIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ShipperReleaseIndicator { get; set; }
 
         /// <summary>
         /// Any value associated with this element will be ignored. If present, the package is rated for UPS Proactive Response and proactive package tracking.Contractual accessorial for health care companies to allow package monitoring throughout the UPS system.  Shippers account needs to have valid contract for UPS Proactive Response.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ProactiveIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ProactiveIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ProactiveIndicator { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value is ignored. If present, indicates that the package contains an item that needs refrigeration.  Shippers account needs to have a valid contract for Refrigeration.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RefrigerationIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RefrigerationIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string RefrigerationIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Insurance", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Insurance")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public PackageServiceOptions_Insurance Insurance { get; set; }
 
         /// <summary>
@@ -2479,18 +2643,21 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- Delivery Confirmation - Adult Signature Required.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("UPSPremiumCareIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("UPSPremiumCareIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string UPSPremiumCareIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("HazMat", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("HazMat")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public PackageServiceOptions_HazMat HazMat { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("DryIce", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DryIce")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public PackageServiceOptions_DryIce DryIce { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2508,14 +2675,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Type of delivery confirmation.  Valid values: 1 - Unsupported 2 - Delivery Confirmation Signature Required 3 - Delivery Confirmation Adult Signature Required
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DCISType", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("DCISType")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(1, MinimumLength = 1)]
         public string DCISType { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2533,7 +2701,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Access Point COD Currency Code.  Required if Access Point COD container is present. UPS does not support all international currency codes. Refer to the appendix for a list of valid codes.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -2544,14 +2713,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>8 digits prior to the decimal place and 2 after.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(11, MinimumLength = 2)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2569,18 +2739,20 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Indicates the type of funds that will be used for the C.O.D. payment.  For valid values, refer to Rating and Shipping COD Supported Countries or Territories in the Appendix.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CODFundsCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CODFundsCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(1, MinimumLength = 1)]
         public string CODFundsCode { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("CODAmount", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CODAmount")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public COD_CODAmount CODAmount { get; set; } = new COD_CODAmount();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2598,7 +2770,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Currency Code.  Required if a value for the COD amount exists in the MonetaryValue tag. Must match one of the IATA currency codes. UPS does not support all international currency codes. Refer to Currency Codes in the Appendix for a list of valid codes.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -2606,14 +2779,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The COD value for the package.  Required if COD option is present. The maximum amount allowed is 50,000 USD.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2631,7 +2805,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the declared value amount for the package.  Required if a value for the package declared value amount exists in the MonetaryValue tag. Must match one of the IATA currency codes. Length is not validated. UPS does not support all international currency codes. Refer to Currency Codes in the Appendix for a list of valid codes.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -2639,14 +2814,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The monetary value for the declared value amount associated with the package.  Max value of 5,000 USD for Local and 50,000 USD for Remote. Absolute maximum value is 21474836.47
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2664,7 +2840,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the amount for the package.  UPS does not support all international currency codes. Refer to the appendix for a list of valid codes.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -2672,14 +2849,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The monetary value for the amount associated with the package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2694,18 +2872,21 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class PackageServiceOptions_Insurance
     {
-        [Newtonsoft.Json.JsonProperty("BasicFlexibleParcelIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("BasicFlexibleParcelIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Insurance_BasicFlexibleParcelIndicator BasicFlexibleParcelIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ExtendedFlexibleParcelIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ExtendedFlexibleParcelIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Insurance_ExtendedFlexibleParcelIndicator ExtendedFlexibleParcelIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("TimeInTransitFlexibleParcelIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TimeInTransitFlexibleParcelIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Insurance_TimeInTransitFlexibleParcelIndicator TimeInTransitFlexibleParcelIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2723,7 +2904,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the amount for the package.  UPS does not support all international currency codes. Refer to the appendix for a list of valid codes. Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -2731,14 +2913,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The monetary value associated with the package.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2756,7 +2939,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the amount for the package.  UPS does not support all international currency codes. Refer to the appendix for a list of valid codes. Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -2764,14 +2948,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The monetary value associated with the package.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2789,7 +2974,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the amount for the package.  UPS does not support all international currency codes. Refer to the appendix for a list of valid codes. Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -2797,14 +2983,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The monetary value associated with the package.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2822,36 +3009,41 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Identifies the package containing Dangerous Goods.  Required if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PackageIdentifier", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackageIdentifier")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(5, MinimumLength = 1)]
         public string PackageIdentifier { get; set; }
 
         /// <summary>
         /// QValue is required when a HazMat shipment specifies AllPackedInOneIndicator and the regulation set for that shipment is IATA.   Applies only if SubVersion is greater than or equal to 1701. Valid values are : 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9; 1.0
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("QValue", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("QValue")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string QValue { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value is ignored. Presence indicates that shipment is overpack.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("OverPackedIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("OverPackedIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string OverPackedIndicator { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value is ignored. Indicates the hazmat shipment/package is all packed in one.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AllPackedInOneIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AllPackedInOneIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string AllPackedInOneIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("HazMatChemicalRecord", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("HazMatChemicalRecord")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<HazMat_HazMatChemicalRecord> HazMatChemicalRecord { get; set; } = new System.Collections.ObjectModel.Collection<HazMat_HazMatChemicalRecord>();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -2869,28 +3061,32 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Identifies the Chemcial Record.  Required if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ChemicalRecordIdentifier", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ChemicalRecordIdentifier")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string ChemicalRecordIdentifier { get; set; }
 
         /// <summary>
         /// This is the hazard class associated to the specified commodity. Required if CommodityRegulatedLevelCode is 'LQ' or 'FR'  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ClassDivisionNumber", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ClassDivisionNumber")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(7, MinimumLength = 1)]
         public string ClassDivisionNumber { get; set; }
 
         /// <summary>
         /// This is the ID number (UN/NA/ID) for the specified commodity. Required if CommodityRegulatedLevelCode = LR, LQ or FR and if the field applies to the material by regulation. UN/NA/ID Identification Number assigned to the specified regulated good. (Include the UN/NA/ID as part of the entry).  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("IDNumber", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("IDNumber")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 1)]
         public string IDNumber { get; set; }
 
         /// <summary>
         /// The method of transport by which a shipment is approved to move and the regulations associated with that method.  Only required when the CommodityRegulatedLevelCode is FR or LQ.Valid values: 01 - Highway02 - Ground03 - Passenger Aircraft04 - Cargo Aircraft Only  Applies only if SubVersion is greater than or equal to 1701. For multiple ChemicalRecords per package having different TransportationMode, TransportationMode of first ChemicalRecord would be considered for validating and rating the package. All TransportationMode except for '04' are general service offering. If any chemical record contains '04' as TransportationMode, ShipperNumber needs to be authorized to use '04' as TransportationMode.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TransportationMode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("TransportationMode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string TransportationMode { get; set; }
@@ -2898,7 +3094,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The Regulatory set associated with every regulated shipment. It must be the same across the shipment. Valid values:   ADR -  For Europe to Europe Ground Movement CFR -  For HazMat regulated by US Dept. of Transportation within the U.S. or ground shipments to Canada, IATA -  For Worldwide Air movement TDG -  For Canada to Canada ground movement or Canada to U.S. standard movement  Applies only if SubVersion is greater than or equal to 1701. For multiple ChemicalRecords per package or multiple packages containing different RegulationSet, RegulationSet of first ChemicalRecord would be considered for validating and rating the entire shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RegulationSet", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("RegulationSet")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(4, MinimumLength = 3)]
         public string RegulationSet { get; set; }
@@ -2906,70 +3103,80 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// 24 Hour Emergency Phone Number of the shipper. Valid values for this field are (0) through (9) with trailing blanks. For numbers within the U.S., the layout is '1', area code, 7-digit number. For all other countries or territories the layout is country or territory code, area code, number.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("EmergencyPhone", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("EmergencyPhone")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(25, MinimumLength = 1)]
         public string EmergencyPhone { get; set; }
 
         /// <summary>
         /// The emergency information, contact name and/or contact number, required to be communicated when a call is placed to the EmergencyPhoneNumber. The information is required if there is a value in the EmergencyPhoneNumber field above and the shipment is with a US50 or PR origin and/or destination and the RegulationSet is IATA.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("EmergencyContact", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("EmergencyContact")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string EmergencyContact { get; set; }
 
         /// <summary>
         /// Required if CommodityRegulatedLevelCode = LQ or FR and if the field applies to the material by regulation. If reportable quantity is met, 'RQ' should be entered.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ReportableQuantity", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ReportableQuantity")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
         public string ReportableQuantity { get; set; }
 
         /// <summary>
         /// Required if CommodityRegulatedLevelCode = LQ or FR and if the field applies to the material by regulation. Secondary hazardous characteristics of a package. (There can be more than one – separate each with a comma).  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SubRiskClass", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SubRiskClass")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(100, MinimumLength = 1)]
         public string SubRiskClass { get; set; }
 
         /// <summary>
         /// This is the packing group category associated to the specified commodity. Required if CommodityRegulatedLevelCode = LQ or FR and if the field applies to the material by regulation. Must be shown in Roman Numerals.Valid values are:I, II,III,blank.   Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PackagingGroupType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackagingGroupType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
         public string PackagingGroupType { get; set; }
 
         /// <summary>
         /// Required if CommodityRegulatedLevelCode = LQ or FR. The numerical value of the mass capacity of the regulated good.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Quantity", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Quantity")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(15, MinimumLength = 15)]
         public string Quantity { get; set; }
 
         /// <summary>
         /// Required if CommodityRegulatedLevelCode = LQ or FR. The unit of measure used for the mass capacity of the regulated good. For Example: ml, L, g, mg, kg, cylinder, pound, pint, quart, gallon, ounce etc.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("UOM", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("UOM")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
         public string UOM { get; set; }
 
         /// <summary>
         /// The packing instructions related to the chemical record. Required if CommodityRegulatedLevelCode = LQ or FR and if the field applies to the material by regulation.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PackagingInstructionCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackagingInstructionCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(353, MinimumLength = 1)]
         public string PackagingInstructionCode { get; set; }
 
         /// <summary>
         /// The Proper Shipping Name assigned by ADR, CFR or IATA. Required if CommodityRegulatedLevelCode = LR, LQ or FR.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ProperShippingName", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ProperShippingName")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(250, MinimumLength = 1)]
         public string ProperShippingName { get; set; }
 
         /// <summary>
         /// The technical name (when required) for the specified commodity. Required if CommodityRegulatedLevelCode = LQ or FR and if the field applies to the material by regulation.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TechnicalName", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TechnicalName")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(300, MinimumLength = 1)]
         public string TechnicalName { get; set; }
 
@@ -2979,55 +3186,62 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>Additional information that may be required by regulation about a hazardous material, such as, "Limited Quantity", DOT-SP numbers, EX numbers.  Applies only if SubVersion is greater than or equal to 1701.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AdditionalDescription", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AdditionalDescription")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(75, MinimumLength = 1)]
         public string AdditionalDescription { get; set; }
 
         /// <summary>
         /// The package type code identifying the type of packaging used for the commodity. (Ex: Fiberboard Box). Required if CommodityRegulatedLevelCode = LQ or FR.   Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PackagingType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackagingType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(255, MinimumLength = 1)]
         public string PackagingType { get; set; }
 
         /// <summary>
         /// Defines the type of label that is required on the package for the commodity. Not applicable if CommodityRegulatedLevelCode = LR or EQ.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("HazardLabelRequired", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("HazardLabelRequired")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string HazardLabelRequired { get; set; }
 
         /// <summary>
         /// The number of pieces of the specific commodity. Required if CommodityRegulatedLevelCode = LQ or FR.Valid values are 1 to 999.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PackagingTypeQuantity", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackagingTypeQuantity")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string PackagingTypeQuantity { get; set; }
 
         /// <summary>
         /// Indicates the type of commodity - Fully Regulated (FR), Limited Quantity (LQ), Excepted Quantity (EQ), Lightly Regulated (LR). Default value is FR.Valid values are LR, FR, LQ, EQ.   Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CommodityRegulatedLevelCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("CommodityRegulatedLevelCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string CommodityRegulatedLevelCode { get; set; }
 
         /// <summary>
         /// Transport Category.Valid values are 0 to 4.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TransportCategory", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TransportCategory")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(1, MinimumLength = 1)]
         public string TransportCategory { get; set; }
 
         /// <summary>
         /// Defines what is restricted to pass through a tunnel.  Applies only if SubVersion is greater than or equal to 1701.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TunnelRestrictionCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TunnelRestrictionCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
         public string TunnelRestrictionCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3045,30 +3259,34 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Regulation set for DryIce Shipment. Valid values: CFR = For HazMat regulated by US Dept of Transportation within the U.S. or ground shipments to Canada,IATA = For Worldwide Air movement.   The following values are valid: CFR and IATA.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RegulationSet", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("RegulationSet")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(4, MinimumLength = 3)]
         public string RegulationSet { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("DryIceWeight", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("DryIceWeight")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public DryIce_DryIceWeight DryIceWeight { get; set; } = new DryIce_DryIceWeight();
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. Relevant only in CFR regulation set. If present it is used to designate the Dry Ice is for any medical use and rates are adjusted for DryIce weight more than 2.5 KGS or 5.5 LBS.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MedicalUseIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("MedicalUseIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string MedicalUseIndicator { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. Indicates a Dry Ice audit will be performed per the Regulation Set requirements. Empty tag means indicator is present.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AuditRequired", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AuditRequired")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string AuditRequired { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3083,21 +3301,23 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DryIce_DryIceWeight
     {
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public DryIceWeight_UnitOfMeasurement UnitOfMeasurement { get; set; } = new DryIceWeight_UnitOfMeasurement();
 
         /// <summary>
         /// Weight for Dry Ice. Cannot be more than package weight. Should be more than 0.0. Valid characters are 0-9 and "." (Decimal point). Limit to 1 digit after the decimal. The maximum length of the field is 5 including "." and can hold up to 1 decimal place.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Weight", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Weight")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(5, MinimumLength = 1)]
         public string Weight { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3118,7 +3338,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- 01 - LB (English Unit of Measurements) or LBS
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
         public string Code { get; set; }
@@ -3126,14 +3347,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Text description of the code representing the unit of measure associated with the package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(20, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3151,7 +3373,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Simple Rate Package Size Valid values: XS -  Extra Small S -  Small M -  Medium L - Large XL - Extra Large
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Code { get; set; }
@@ -3159,13 +3382,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Simple Rate Package Size Description
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3183,14 +3407,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// UPS Premier Category  Valid values are 01,02,03 UPS Premier Silver - 01 UPS Premier Gold - 02 UPS Premier Platinum - 03
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Category", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Category")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Category { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3208,29 +3433,34 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// A flag indicating if the shipment requires a Saturday pickup. True if SaturdayPickupIndicator tag exists; false otherwise. Not available for GFP rating requests.  Empty Tag.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SaturdayPickupIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SaturdayPickupIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SaturdayPickupIndicator { get; set; }
 
         /// <summary>
         /// A flag indicating if a shipment must be delivered on a Saturday. True if SaturdayDeliveryIndicator tag exists; false otherwise  Empty Tag.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SaturdayDeliveryIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SaturdayDeliveryIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SaturdayDeliveryIndicator { get; set; }
 
         /// <summary>
         /// A flag indicating if a shipment must be delivered on a Sunday. True if SundayDeliveryIndicator tag exists; false otherwise  Empty Tag.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SundayDeliveryIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SundayDeliveryIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SundayDeliveryIndicator { get; set; }
 
         /// <summary>
         /// If we need diferent available services in response, this option is used for shop request option. SaturdayDeliveryIndicator/ SundayDeliveryIndicator will be ignored in that case.  Valid Values:1- Weekday+Saturday services2- Weekday+Sunday services3- Weekday+Sat services+Sun services
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AvailableServicesOption", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AvailableServicesOption")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(1, MinimumLength = 1)]
         public string AvailableServicesOption { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("AccessPointCOD", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AccessPointCOD")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentServiceOptions_AccessPointCOD AccessPointCOD { get; set; }
 
         /// <summary>
@@ -3241,7 +3471,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>Presence of indicator means shipper restriction will apply to the shipment.  Only valid for Shipment Indication type "01 - Hold For PickUp at UPS Access Point".
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DeliverToAddresseeOnlyIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DeliverToAddresseeOnlyIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string DeliverToAddresseeOnlyIndicator { get; set; }
 
         /// <summary>
@@ -3250,64 +3481,78 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- 02 - UPS Access Point™ Delivery
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DirectDeliveryOnlyIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DirectDeliveryOnlyIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string DirectDeliveryOnlyIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("COD", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("COD")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentServiceOptions_COD COD { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("DeliveryConfirmation", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DeliveryConfirmation")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentServiceOptions_DeliveryConfirmation DeliveryConfirmation { get; set; }
 
         /// <summary>
         /// Return of Documents Indicator - If the flag is present, the shipper has requested the ReturnOfDocument accessorial be added to the shipment  Valid for Poland to Poland shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ReturnOfDocumentIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ReturnOfDocumentIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ReturnOfDocumentIndicator { get; set; }
 
         /// <summary>
         /// UPS carbon neutral indicator. Indicates the shipment will be rated as carbon neutral.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("UPScarbonneutralIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("UPScarbonneutralIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string UPScarbonneutralIndicator { get; set; }
 
         /// <summary>
         /// The empty tag in request indicates that customer would be using UPS prepared SED form.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CertificateOfOriginIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("CertificateOfOriginIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string CertificateOfOriginIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("PickupOptions", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PickupOptions")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentServiceOptions_PickupOptions PickupOptions { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("DeliveryOptions", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DeliveryOptions")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentServiceOptions_DeliveryOptions DeliveryOptions { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("RestrictedArticles", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RestrictedArticles")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentServiceOptions_RestrictedArticles RestrictedArticles { get; set; }
 
         /// <summary>
         /// The empty tag in request indicates that customer would be using UPS prepared SED form.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ShipperExportDeclarationIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ShipperExportDeclarationIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ShipperExportDeclarationIndicator { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. CommercialInvoiceRemovalIndicator - empty tag means indicator is present. CommercialInvoiceRemovalIndicator allows a shipper to dictate that UPS remove the Commercial Invoice from the user's shipment before the shipment is delivered to the ultimate consignee.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CommercialInvoiceRemovalIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("CommercialInvoiceRemovalIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string CommercialInvoiceRemovalIndicator { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ImportControl", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ImportControl")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentServiceOptions_ImportControl ImportControl { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ReturnService", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ReturnService")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public ShipmentServiceOptions_ReturnService ReturnService { get; set; }
 
         /// <summary>
         /// Empty Tag means the indicator is present. This field is a flag to indicate if the receiver needs SDL rates in response. True if SDLShipmentIndicator tag exists; false otherwise.  If present, the State Department License (SDL) rates will be returned in the response.This service requires that the account number is enabled for SDL.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SDLShipmentIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SDLShipmentIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SDLShipmentIndicator { get; set; }
 
         /// <summary>
@@ -3316,7 +3561,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>This accessorial is only valid with ShipmentIndicationType '01' - Hold for Pickup at UPS Access Point™.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("EPRAIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("EPRAIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string EPRAIndicator { get; set; }
 
         /// <summary>
@@ -3326,19 +3572,21 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- 03 - Installation  Shippers account needs to have a valid contract for Heavy Goods Service.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("InsideDelivery", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("InsideDelivery")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string InsideDelivery { get; set; }
 
         /// <summary>
         /// Presence/Absence Indicator. Any value inside is ignored. If present, indicates that the customer would like items disposed.   Shippers account needs to have a valid contract for Heavy Goods Service.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ItemDisposalIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ItemDisposalIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ItemDisposalIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3363,7 +3611,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Access Point COD Currency Code.  Required if Access Point COD container is present. UPS does not support all international currency codes. Refer to the appendix for a list of valid codes.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -3374,14 +3623,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>8 digits prior to the decimal place and 2 after.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(11, MinimumLength = 2)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3399,18 +3649,20 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// For valid values, refer to Rating and Shipping COD Supported Countries or Territories in the Appendix.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CODFundsCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CODFundsCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(1, MinimumLength = 1)]
         public string CODFundsCode { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("CODAmount", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CODAmount")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public ShipmentServiceOptions_COD_CODAmount CODAmount { get; set; } = new ShipmentServiceOptions_COD_CODAmount();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3428,7 +3680,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// COD amount currency code type.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -3436,14 +3689,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// COD Amount.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3461,13 +3715,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Type of delivery confirmation.  Valid values: 1 - Delivery Confirmation Signature Required 2 - Delivery Confirmation Adult Signature Required
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DCISType", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("DCISType")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string DCISType { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3485,18 +3740,20 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The presence of the tag LiftGatePickupRequiredIndicator indicates that the shipment requires a lift gate for pickup.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("LiftGateAtPickupIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("LiftGateAtPickupIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string LiftGateAtPickupIndicator { get; set; }
 
         /// <summary>
         /// The presence of the tag HoldForPickupIndicator indicates that the user opted to hold the shipment at UPS location for pickup.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("HoldForPickupIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("HoldForPickupIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string HoldForPickupIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3514,18 +3771,20 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The presence of the tag LiftGateAtDeliveryIndicator indicates that the shipment requires a lift gate for delivery.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("LiftGateAtDeliveryIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("LiftGateAtDeliveryIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string LiftGateAtDeliveryIndicator { get; set; }
 
         /// <summary>
         /// The presence of the tag DropOffAtUPSFacilityIndicator indicates the package will be dropped at a UPS facility for shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DropOffAtUPSFacilityIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DropOffAtUPSFacilityIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string DropOffAtUPSFacilityIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3543,60 +3802,69 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// This field is a flag to indicate if the package has Alcohol. True if present; false otherwise.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AlcoholicBeveragesIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AlcoholicBeveragesIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string AlcoholicBeveragesIndicator { get; set; }
 
         /// <summary>
         /// This field is a flag to indicate if the package has Biological substances. True if present; false otherwise.  Valid for UPS World Wide Express Freight shipments. Lane check will happen based on postal code/ city.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DiagnosticSpecimensIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DiagnosticSpecimensIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string DiagnosticSpecimensIndicator { get; set; }
 
         /// <summary>
         /// This field is a flag to indicate if the package has Perishables. True if present; false otherwise.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PerishablesIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PerishablesIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string PerishablesIndicator { get; set; }
 
         /// <summary>
         /// This field is a flag to indicate if the package has Plants. True if present; false otherwise.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PlantsIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PlantsIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string PlantsIndicator { get; set; }
 
         /// <summary>
         /// This field is a flag to indicate if the package has Seeds. True if present; false otherwise.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SeedsIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SeedsIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SeedsIndicator { get; set; }
 
         /// <summary>
         /// This field is a flag to indicate if the package has Special Exceptions Restricted Materials. True if present; false otherwise.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SpecialExceptionsIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SpecialExceptionsIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SpecialExceptionsIndicator { get; set; }
 
         /// <summary>
         /// This field is a flag to indicate if the package has Tobacco. True if present; false otherwise.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TobaccoIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TobaccoIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string TobaccoIndicator { get; set; }
 
         /// <summary>
         /// This field is a flag to indicate if the package has E-Cigarettes. True if present; false otherwise.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ECigarettesIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ECigarettesIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ECigarettesIndicator { get; set; }
 
         /// <summary>
         /// This field is a flag to indicate if the package has Hemp/CBD. True if present; false otherwise.  Valid for UPS World Wide Express Freight shipments.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("HempCBDIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("HempCBDIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string HempCBDIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3614,7 +3882,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Code for type of Import Control shipment. Valid values are: '01' = ImportControl Print and Mail '02' = ImportControl One-Attempt                                     '03' = ImportControl Three-Attempt'04' = ImportControl Electronic Label '05' = ImportControl Print Label.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Code { get; set; }
@@ -3622,13 +3891,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Text description of the code representing the Import Control associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3646,7 +3916,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Code for type of Return shipment. Valid values are:'2' = UPS Print and Mail Return Label '3' =UPS One-Attempt Return Label'5' = UPS Three Attempt Return Label'8' = UPS Electronic Return Label'9' = UPS Print Return Label'10' = UPS Exchange Print Return Label                            '11' = UPS Pack &amp; Collect Service 1-Attempt Box 1 '12' = UPS Pack &amp; Collect Service 1-Attempt Box 2 '13' = UPS Pack &amp; Collect Service 1-Attempt Box 3 '14' = UPS Pack &amp; Collect Service 1-Attempt Box 4 '15' = UPS Pack &amp; Collect Service 1-Attempt Box 5 '16' = UPS Pack &amp; Collect Service 3-Attempt Box 1 '17' = UPS Pack &amp; Collect Service 3-Attempt Box 2 '18' = UPS Pack &amp; Collect Service 3-Attempt Box 3 '19' = UPS Pack &amp; Collect Service 3-Attempt Box 4 '20' = UPS Pack &amp; Collect Service 3-Attempt Box 5  10 = UPS Exchange Print Return Label and 5 = UPS Three Attempt Return Label are not valid for UPS WorldWide Express Freight and UPS Worldwide Express Freight Midday Services. 3 = UPS One-Attempt Return Label is not valid return service with UPS Premium Care accessorial.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
         public string Code { get; set; }
@@ -3654,13 +3925,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Description for type of Return Service.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3678,36 +3950,41 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// NegotiatedRatesIndicator -  Required to display two types of discounts: 1) Bids or Account Based Rates2) Web/Promotional Discounts BidsAccount Based Rates: If the indicator is present, the Shipper is authorized, and the Rating API XML Request is configured to return Negotiated Rates, then Negotiated Rates should be returned in the response. Web/Promotional Discounts: If the indicator is present, the Shipper is authorized for Web/Promotional Discounts then Negotiated Rates should be returned in the response.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("NegotiatedRatesIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("NegotiatedRatesIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string NegotiatedRatesIndicator { get; set; }
 
         /// <summary>
         /// FRS Indicator. The indicator is required to obtain rates for UPS Ground Freight Pricing (GFP).  The account number must be enabled for GFP.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("FRSShipmentIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("FRSShipmentIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string FRSShipmentIndicator { get; set; }
 
         /// <summary>
         /// RateChartIndicator -  If present in a request, the response will contain a RateChart element.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RateChartIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RateChartIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string RateChartIndicator { get; set; }
 
         /// <summary>
         /// UserLevelDiscountIndicator - required to obtain rates for User Level Promotions.  This is required to obtain User Level Discounts. There must also be no ShipperNumber in the Shipper container.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("UserLevelDiscountIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("UserLevelDiscountIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string UserLevelDiscountIndicator { get; set; }
 
         /// <summary>
         /// This indicator applies for a third party (3P) / Freight collect (FC) shipment only. For 3P/FC shipment if the shipper wishes to request for the negotiated rates of the third party then this indicator should be included in the request. If authorized the 3P/FC negotiated rates will be applied to the shipment and rates will be returned in response.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TPFCNegotiatedRatesIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TPFCNegotiatedRatesIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string TPFCNegotiatedRatesIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3725,7 +4002,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Invoice Line Total Currency type. The Currency code should match the origin country's or territory's currency code, otherwise the currency code entered will be ignored.  Note: UPS doesn't support all international currency codes. Please check the developer guides for Supported Currency codes.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -3733,14 +4011,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Total amount of the invoice accompanying the shipment. Required when the InvoiceLineTotal container exists in the rate request.  Valid values are from 1 to 99999999.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3758,7 +4037,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Promotion Code. A discount that is applied to the user.  Required if PromotionalDiscountInformation container is present.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PromoCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("PromoCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 9)]
         public string PromoCode { get; set; }
@@ -3766,14 +4046,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Promotion Alias code  Required if PromotionalDiscountInformation container is present.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PromoAliasCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("PromoAliasCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(20, MinimumLength = 20)]
         public string PromoAliasCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3798,20 +4079,23 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>If 04 is included, Worldwide Express Freight and UPS Worldwide Express Freight Midday services (if applicable) will be included in the response.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PackageBillType", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackageBillType")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string PackageBillType { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Pickup", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Pickup")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public DeliveryTimeInformation_Pickup Pickup { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ReturnContractServices", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ReturnContractServices")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<DeliveryTimeInformation_ReturnContractServices> ReturnContractServices { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3829,7 +4113,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Shipment Date; The Pickup date is a Shipment Date and it is a required input field.  The user is allowed to query up to 35 days into the past and 60 days into the future. Format: YYYYMMDD  If a date is not provided, it will be defaulted to the current system date.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Date", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Date")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string Date { get; set; }
@@ -3837,13 +4122,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Reflects the time the package is tendered to UPS for shipping (can be dropped off at UPS or picked up by UPS).  Military Time Format HHMMSS or HHMM.   Invalid pickup time will not be validated.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Time", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Time")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 4)]
         public string Time { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3861,7 +4147,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Return contract Service code. Valid Code "01" - Heavy Goods. If 01 will return Heavy Goods service transit times for a given origin and destination (if applicable)  Invalid Code will be ignore.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Code { get; set; }
@@ -3869,13 +4156,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Return contract service Description
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3890,7 +4178,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RateResponse
     {
-        [Newtonsoft.Json.JsonProperty("Response", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Response")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RateResponse_Response Response { get; set; } = new RateResponse_Response();
 
@@ -3900,13 +4189,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RatedShipment", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("RatedShipment")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<RateResponse_RatedShipment> RatedShipment { get; set; } = new System.Collections.ObjectModel.Collection<RateResponse_RatedShipment>();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3921,7 +4211,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RateResponse_Response
     {
-        [Newtonsoft.Json.JsonProperty("ResponseStatus", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("ResponseStatus")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public Response_ResponseStatus ResponseStatus { get; set; } = new Response_ResponseStatus();
 
@@ -3931,7 +4222,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Alert", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Alert")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public object Alert { get; set; }
 
         /// <summary>
@@ -3940,15 +4232,17 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AlertDetail", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AlertDetail")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<Response_AlertDetail> AlertDetail { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("TransactionReference", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TransactionReference")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Response_TransactionReference TransactionReference { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3966,7 +4260,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Identifies the success or failure of the transaction.   1 = Successful
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(1, MinimumLength = 1)]
         public string Code { get; set; }
@@ -3974,14 +4269,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Describes Response Status Code.  Returns text of "Success" for a valid request.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -3999,7 +4295,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Warning code returned by the system.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
         public string Code { get; set; }
@@ -4007,14 +4304,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Warning messages returned by the system.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(150, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4029,7 +4327,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Warning code returned by the system.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
         public string Code { get; set; }
@@ -4037,17 +4336,19 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Warning messages returned by the system.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(150, MinimumLength = 1)]
         public string Description { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ElementLevelInformation", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ElementLevelInformation")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public AlertDetail_ElementLevelInformation ElementLevelInformation { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4070,7 +4371,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- 'C' for the commodity level.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Level", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Level")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(1, MinimumLength = 1)]
         public string Level { get; set; }
@@ -4081,12 +4383,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ElementIdentifier", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ElementIdentifier")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<ElementLevelInformation_ElementIdentifier> ElementIdentifier { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4101,7 +4404,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Represents the type of element. Possible values are 'P' and 'C'.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(1, MinimumLength = 1)]
         public string Code { get; set; }
@@ -4109,14 +4413,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Represents the value of element.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Value", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Value")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(5, MinimumLength = 1)]
         public string Value { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4134,13 +4439,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The CustomerContext Information which will be echoed during response.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CustomerContext", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("CustomerContext")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(512, MinimumLength = 1)]
         public string CustomerContext { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4158,10 +4464,12 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Disclaimer", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Disclaimer")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<RatedShipment_Disclaimer> Disclaimer { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Service", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Service")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RatedShipment_Service Service { get; set; } = new RatedShipment_Service();
 
@@ -4185,7 +4493,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- 3 and 4 do not apply
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RateChart", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RateChart")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(1, MinimumLength = 1)]
         public string RateChart { get; set; }
 
@@ -4195,32 +4504,38 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RatedShipmentAlert", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RatedShipmentAlert")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<RatedShipment_RatedShipmentAlert> RatedShipmentAlert { get; set; }
 
         /// <summary>
         /// Indicates whether the billable weight calculation method is utilized at the package or shipment level.  This information will be returned only if RatingMethodRequestedIndicator is present in the request.  Possible values:01 = Shipment Billable Weight02 = Package Billable Weight
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("BillableWeightCalculationMethod", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("BillableWeightCalculationMethod")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string BillableWeightCalculationMethod { get; set; }
 
         /// <summary>
         /// Indicates whether the Shipment was rated at the shipment-level or the package-level. This information will be returned only if RatingMethodRequestedIndicator is present in the request.  Possible values:01 = Shipment level02 = Package level
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RatingMethod", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RatingMethod")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string RatingMethod { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("BillingWeight", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("BillingWeight")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RatedShipment_BillingWeight BillingWeight { get; set; } = new RatedShipment_BillingWeight();
 
-        [Newtonsoft.Json.JsonProperty("TransportationCharges", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("TransportationCharges")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RatedShipment_TransportationCharges TransportationCharges { get; set; } = new RatedShipment_TransportationCharges();
 
-        [Newtonsoft.Json.JsonProperty("BaseServiceCharge", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("BaseServiceCharge")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedShipment_BaseServiceCharge BaseServiceCharge { get; set; }
 
         /// <summary>
@@ -4229,13 +4544,16 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ItemizedCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ItemizedCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<RatedShipment_ItemizedCharges> ItemizedCharges { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("FRSShipmentData", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("FRSShipmentData")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedShipment_FRSShipmentData FRSShipmentData { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ServiceOptionsCharges", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("ServiceOptionsCharges")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RatedShipment_ServiceOptionsCharges ServiceOptionsCharges { get; set; } = new RatedShipment_ServiceOptionsCharges();
 
@@ -4245,17 +4563,21 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TaxCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TaxCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<RatedShipment_TaxCharges> TaxCharges { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("TotalCharges", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("TotalCharges")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RatedShipment_TotalCharges TotalCharges { get; set; } = new RatedShipment_TotalCharges();
 
-        [Newtonsoft.Json.JsonProperty("TotalChargesWithTaxes", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TotalChargesWithTaxes")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedShipment_TotalChargesWithTaxes TotalChargesWithTaxes { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("NegotiatedRateCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("NegotiatedRateCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedShipment_NegotiatedRateCharges NegotiatedRateCharges { get; set; }
 
         /// <summary>
@@ -4264,28 +4586,32 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RatedPackage", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("RatedPackage")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.ICollection<RatedShipment_RatedPackage> RatedPackage { get; set; } = new System.Collections.ObjectModel.Collection<RatedShipment_RatedPackage>();
 
-        [Newtonsoft.Json.JsonProperty("TimeInTransit", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TimeInTransit")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedShipment_TimeInTransit TimeInTransit { get; set; }
 
         /// <summary>
         /// The rated shipments scheduled delivery date, ScheduledDeliveryDate returned only when Subversion of 2205 was sent in the request and the customer has the specific contract.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ScheduledDeliveryDate", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ScheduledDeliveryDate")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string ScheduledDeliveryDate { get; set; }
 
         /// <summary>
         /// Informational only
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RoarRatedIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RoarRatedIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string RoarRatedIndicator { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4300,7 +4626,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Code representing type of Disclaimer. Refer to the Appendix for possible code values.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Code { get; set; }
@@ -4308,13 +4635,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Disclaimer description. Please refer to Appendix for possible descriptions.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4332,7 +4660,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The UPS service code.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string Code { get; set; }
@@ -4340,13 +4669,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The UPS service Description.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4361,7 +4691,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The rated shipments warning code returned by the system.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
         public string Code { get; set; }
@@ -4369,14 +4700,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The rated shipment warning Description returned by the system.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(150, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4391,21 +4723,23 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RatedShipment_BillingWeight
     {
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public BillingWeight_UnitOfMeasurement UnitOfMeasurement { get; set; } = new BillingWeight_UnitOfMeasurement();
 
         /// <summary>
         /// The value for the billable weight associated with the shipment.  When using a negotiated divisor different from the published UPS divisor (139 for inches and 5,000 for cm), the weight returned is based on the published divisor. Rates, however, are based on the negotiated divisor.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Weight", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Weight")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(5, MinimumLength = 5)]
         public string Weight { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4423,7 +4757,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The code associated with the unit of measure for the billable weight of a shipment. Possible values are KGS or LBS.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string Code { get; set; }
@@ -4431,14 +4766,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The description for the billable weight associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4456,7 +4792,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the transportation costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string CurrencyCode { get; set; }
@@ -4464,14 +4801,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The value for the transportation costs associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(16, MinimumLength = 16)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4489,7 +4827,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the base service charge costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -4497,14 +4836,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The base value of the specific service for the shipment. This is equal to transportation charges - fuel surcharges.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(16, MinimumLength = 16)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4519,7 +4859,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Identification code for itemized charge.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string Code { get; set; }
@@ -4527,14 +4868,16 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Description of Itemized Charge that had been charged.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string Description { get; set; }
 
         /// <summary>
         /// The IATA currency code associated with the Itemized Charge costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -4542,7 +4885,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The value for Itemized Charge costs associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
@@ -4550,13 +4894,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The sub-type of Itemized Charge type.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SubType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SubType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string SubType { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4571,11 +4916,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RatedShipment_FRSShipmentData
     {
-        [Newtonsoft.Json.JsonProperty("TransportationCharges", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("TransportationCharges")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public FRSShipmentData_TransportationCharges TransportationCharges { get; set; } = new FRSShipmentData_TransportationCharges();
 
-        [Newtonsoft.Json.JsonProperty("FreightDensityRate", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("FreightDensityRate")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public FRSShipmentData_FreightDensityRate FreightDensityRate { get; set; }
 
         /// <summary>
@@ -4584,12 +4931,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("HandlingUnits", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("HandlingUnits")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<FRSShipmentData_HandlingUnits> HandlingUnits { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4604,29 +4952,33 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FRSShipmentData_TransportationCharges
     {
-        [Newtonsoft.Json.JsonProperty("GrossCharge", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("GrossCharge")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public TransportationCharges_GrossCharge GrossCharge { get; set; } = new TransportationCharges_GrossCharge();
 
-        [Newtonsoft.Json.JsonProperty("DiscountAmount", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("DiscountAmount")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public TransportationCharges_DiscountAmount DiscountAmount { get; set; } = new TransportationCharges_DiscountAmount();
 
         /// <summary>
         /// Discount Percentage
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DiscountPercentage", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("DiscountPercentage")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string DiscountPercentage { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("NetCharge", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("NetCharge")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public TransportationCharges_NetCharge NetCharge { get; set; } = new TransportationCharges_NetCharge();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4644,7 +4996,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the transportation costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -4652,14 +5005,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Total charges Monetary value. Valid values are from 0 to 9999999999999999.99
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4677,7 +5031,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the transportation costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -4685,14 +5040,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Total charges Monetary value. Valid values are from 0 to 9999999999999999.99
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4710,7 +5066,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the transportation costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -4718,14 +5075,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Total charges Monetary value. Valid values are from 0 to 9999999999999999.99
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4743,7 +5101,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Density is returned if the Shipper is eligible for Density based rate. Valid values:0 to 999.9
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Density", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Density")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(5, MinimumLength = 1)]
         public string Density { get; set; }
@@ -4751,14 +5110,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// TotalCubic feet is returned if the Shipper is eligible for Density based rate. Valid values:0 to 99999.999
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TotalCubicFeet", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("TotalCubicFeet")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string TotalCubicFeet { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4773,25 +5133,29 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Handling Unit Quantity for Density based rating.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Quantity", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Quantity")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 1)]
         public string Quantity { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Type", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Type")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public HandlingUnits_Type Type { get; set; } = new HandlingUnits_Type();
 
-        [Newtonsoft.Json.JsonProperty("Dimensions", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Dimensions")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public HandlingUnits_Dimensions Dimensions { get; set; } = new HandlingUnits_Dimensions();
 
-        [Newtonsoft.Json.JsonProperty("AdjustedHeight", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AdjustedHeight")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public HandlingUnits_AdjustedHeight AdjustedHeight { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4809,18 +5173,20 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Adjusted Height value for the handling unit.  Adjusted Height is done only when Handling unit type is SKD = Skid or PLT = Pallet.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Value", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Value")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string Value { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public AdjustedHeight_UnitOfMeasurement UnitOfMeasurement { get; set; } = new AdjustedHeight_UnitOfMeasurement();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4838,7 +5204,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the base service charge costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -4846,14 +5213,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The base value of the specific service for the shipment. This is equal to transportation charges - fuel surcharges.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4871,7 +5239,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the accessorial charges for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -4879,14 +5248,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The value for the accessorial charges associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4901,7 +5271,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Tax Type code. The code represents the type of Tax applied to a shipment. Please refer to Appendix I for possible Tax Type codes.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Type", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Type")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string Type { get; set; }
@@ -4909,14 +5280,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Tax Monetary Value represent the Tax amount.  Valid values are from 0 to 99999999999999.99
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4934,7 +5306,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the total charges for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -4942,14 +5315,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The value for the total charges associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -4967,7 +5341,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// TotalChargesWithTaxes currency code type. The currency code used in the Shipment request is returned.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string CurrencyCode { get; set; }
@@ -4975,14 +5350,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// TotalChargesWithTaxes monetary value amount.  Valid values are from 0 to 99999999999999.99
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5003,7 +5379,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ItemizedCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ItemizedCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<NegotiatedRateCharges_ItemizedCharges> ItemizedCharges { get; set; }
 
         /// <summary>
@@ -5012,19 +5389,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TaxCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TaxCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<NegotiatedRateCharges_TaxCharges> TaxCharges { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("TotalCharge", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("TotalCharge")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public NegotiatedRateCharges_TotalCharge TotalCharge { get; set; } = new NegotiatedRateCharges_TotalCharge();
 
-        [Newtonsoft.Json.JsonProperty("TotalChargesWithTaxes", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TotalChargesWithTaxes")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public NegotiatedRateCharges_TotalChargesWithTaxes TotalChargesWithTaxes { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5039,7 +5419,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Identification code for itemized charge.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string Code { get; set; }
@@ -5047,14 +5428,16 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Description of Itemized Charge that had been charged.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string Description { get; set; }
 
         /// <summary>
         /// The IATA currency code associated with the Itemized Charge costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string CurrencyCode { get; set; }
@@ -5062,7 +5445,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The value for Itemized Charge costs associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
@@ -5070,13 +5454,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The sub-type of Itemized Charge type.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SubType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SubType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string SubType { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5091,20 +5476,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Tax Type code. The code represents the type of Tax applied to a shipment. Please refer to Appendix I for possible Tax Type codes.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Type", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Type")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Type { get; set; }
 
         /// <summary>
         /// Tax Monetary Value represent the Tax amount.  Valid values are from 0 to 99999999999999.99
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5122,20 +5509,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the Negotiated Rate total charges for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CurrencyCode { get; set; }
 
         /// <summary>
         /// The value for the Negotiated Rate total charges associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5153,20 +5542,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// TotalChargesWithTaxes currency code type. The currency code used in the Shipment request is returned.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CurrencyCode { get; set; }
 
         /// <summary>
         /// TotalChargesWithTaxes monetary value amount.  Valid values are from 0 to 99999999999999.99
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5178,25 +5569,31 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RatedShipment_RatedPackage
     {
-        [Newtonsoft.Json.JsonProperty("BaseServiceCharge", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("BaseServiceCharge")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedPackage_BaseServiceCharge BaseServiceCharge { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("TransportationCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TransportationCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedPackage_TransportationCharges TransportationCharges { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ServiceOptionsCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ServiceOptionsCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedPackage_ServiceOptionsCharges ServiceOptionsCharges { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("TotalCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TotalCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedPackage_TotalCharges TotalCharges { get; set; }
 
         /// <summary>
         /// The weight of the package in the rated Package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Weight", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Weight")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string Weight { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("BillingWeight", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("BillingWeight")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedPackage_BillingWeight BillingWeight { get; set; }
 
         /// <summary>
@@ -5205,7 +5602,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Accessorial", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Accessorial")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<RatedPackage_Accessorial> Accessorial { get; set; }
 
         /// <summary>
@@ -5214,13 +5612,16 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ItemizedCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ItemizedCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<RatedPackage_ItemizedCharges> ItemizedCharges { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("NegotiatedCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("NegotiatedCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedPackage_NegotiatedCharges NegotiatedCharges { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("SimpleRate", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SimpleRate")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public RatedPackage_SimpleRate SimpleRate { get; set; }
 
         /// <summary>
@@ -5229,12 +5630,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RateModifier", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RateModifier")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<RatedPackage_RateModifier> RateModifier { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5252,20 +5654,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the transportation costs for the package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CurrencyCode { get; set; }
 
         /// <summary>
         /// The value for the transportation costs associated with the package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5283,20 +5687,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the accessorial charges for the package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CurrencyCode { get; set; }
 
         /// <summary>
         /// The value for the accessorial charges associated with the package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5314,20 +5720,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The IATA currency code associated with the total charges for the package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CurrencyCode { get; set; }
 
         /// <summary>
         /// The value for the total charges associated with the package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string MonetaryValue { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5342,20 +5750,22 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RatedPackage_BillingWeight
     {
-        [Newtonsoft.Json.JsonProperty("UnitOfMeasurement", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("UnitOfMeasurement")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public RatedPackage_BillingWeight_UnitOfMeasurement UnitOfMeasurement { get; set; } = new RatedPackage_BillingWeight_UnitOfMeasurement();
 
         /// <summary>
         /// The value for the billable weight associated with the package.  When using a negotiated divisor different from the published UPS divisor (139 for inches and 5,000 for cm), the weight returned is based on the published divisor. Rates, however, are based on the negotiated divisor.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Weight", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Weight")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Weight { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5373,7 +5783,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The code associated with the unit of measure for the billable weight of a package.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 3)]
         public string Code { get; set; }
@@ -5381,14 +5792,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The Description for the Unit Of Measurement.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(35, MinimumLength = 1)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5403,19 +5815,21 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Code for Accessorial Indicator.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Code { get; set; }
 
         /// <summary>
         /// Description for Accessorial Indicator.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5430,7 +5844,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Identification code for itemized charge.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string Code { get; set; }
@@ -5438,14 +5853,16 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Description of Itemized Charge that had been charged.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string Description { get; set; }
 
         /// <summary>
         /// The IATA currency code associated with the Itemized Charge costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string CurrencyCode { get; set; }
@@ -5453,7 +5870,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The value for Itemized Charge costs associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
@@ -5461,13 +5879,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The sub-type of Itemized Charge type.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SubType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SubType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string SubType { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5482,7 +5901,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Rate Modifier Type. Example: "ORM". Applies only if SubVersion is 2205 or greater.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ModifierType", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("ModifierType")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string ModifierType { get; set; }
@@ -5490,7 +5910,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Rate Modifier Description. Example: "Origin Modifier". Applies only if SubVersion is 2205 or greater.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ModifierDesc", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("ModifierDesc")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string ModifierDesc { get; set; }
@@ -5498,14 +5919,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Amount. Example: "-1.00","0.25". It contains positive or negative values. Applies only if SubVersion is 2205 or greater.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Amount", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Amount")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(16, MinimumLength = 1)]
         public string Amount { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5526,12 +5948,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>**NOTE:** For versions &gt;= v2403, this element will always be returned as an array. For requests using versions &lt; v2403, this element will be returned as an array if there is more than one object and a single object if there is only 1.
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("ItemizedCharges", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("ItemizedCharges")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<NegotiatedCharges_ItemizedCharges> ItemizedCharges { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5546,7 +5969,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Identification code for itemized charge.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string Code { get; set; }
@@ -5554,14 +5978,16 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Description of Itemized Charge that had been charged.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string Description { get; set; }
 
         /// <summary>
         /// The IATA currency code associated with the Itemized Charge costs for the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CurrencyCode", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyCode")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string CurrencyCode { get; set; }
@@ -5569,7 +5995,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The value for Itemized Charge costs associated with the shipment.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("MonetaryValue", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("MonetaryValue")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(19, MinimumLength = 1)]
         public string MonetaryValue { get; set; }
@@ -5577,13 +6004,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The sub-type of Itemized Charge type.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SubType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SubType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
         public string SubType { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5607,14 +6035,15 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <br/>- XL = Extra Large
         /// <br/>
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Code", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Code")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string Code { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5632,7 +6061,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The date the user requests UPS to pickup the package from the origin. Format: YYYYMMDD. In the event this Pickup date differs from the Pickup date in the Estimated Arrival Container, a warning will be returned.  In the event this Pickup date differs from the Pickup date in the Estimated Arrival Container, a warning will be returned.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PickupDate", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("PickupDate")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string PickupDate { get; set; }
@@ -5640,36 +6070,41 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// If the indicator is present then the shipment was processed as Document Only.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DocumentsOnlyIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DocumentsOnlyIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string DocumentsOnlyIndicator { get; set; }
 
         /// <summary>
         /// Package bill type for the shipment. Valid values:02 - Document only 03 - Non-Document04 - Pallet
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("PackageBillType", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("PackageBillType")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string PackageBillType { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("ServiceSummary", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("ServiceSummary")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public TimeInTransit_ServiceSummary ServiceSummary { get; set; } = new TimeInTransit_ServiceSummary();
 
         /// <summary>
         /// Required output for International requests. If Documents indicator is set for Non-document a duty is automatically calculated. The possible values to be returned are: 01 - Dutiable02 - Non-Dutiable03 - Low-value04 - Courier Remission05 - Gift06 - Military07 - Exception08 - Line Release09 - Section 321 low value.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("AutoDutyCode", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("AutoDutyCode")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 2)]
         public string AutoDutyCode { get; set; }
 
         /// <summary>
         /// The Disclaimer is provided based upon the origin and destination country or territory codes provided in the request document. The possible disclaimers that can be returned are available in the Service Guaranteed Disclaimers table.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Disclaimer", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Disclaimer")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string Disclaimer { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5684,53 +6119,61 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TimeInTransit_ServiceSummary
     {
-        [Newtonsoft.Json.JsonProperty("Service", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Service")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public ServiceSummary_Service Service { get; set; } = new ServiceSummary_Service();
 
         /// <summary>
         /// Empty Tag. Indicates whether the service will be guaranteed or not.  Required for International Requests.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("GuaranteedIndicator", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("GuaranteedIndicator")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string GuaranteedIndicator { get; set; }
 
         /// <summary>
         /// The Disclaimer is provided based upon the origin and destination country or territory codes provided in the request document. The disclaimer is returned as a conditional statement to the validity of the service being guaranteed. The possible disclaimers that can be returned are available in the Service Guaranteed Disclaimers table.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Disclaimer", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Disclaimer")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string Disclaimer { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("EstimatedArrival", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("EstimatedArrival")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public ServiceSummary_EstimatedArrival EstimatedArrival { get; set; } = new ServiceSummary_EstimatedArrival();
 
         /// <summary>
         /// Saturday delivery information for a service. Values are1 - Saturday Delivery Available with additional charges 0 - Saturday Delivery not available or no additional charge, please check Delivery Date to confirm if the Delivery will be SaturdayPlease see Saturday Delivery business rules section for more information.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SaturdayDelivery", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SaturdayDelivery")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SaturdayDelivery { get; set; }
 
         /// <summary>
         /// Saturday delivery disclaimer message.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SaturdayDeliveryDisclaimer", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SaturdayDeliveryDisclaimer")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SaturdayDeliveryDisclaimer { get; set; }
 
         /// <summary>
         /// Sunday delivery information for a service. Values are1 - Sunday Delivery Available with additional charges 0 - Sunday Delivery not available or no additional charge, please check Delivery Date to confirm if the Delivery will be SundayPlease see Saturday Delivery business rules section for more information.  Applies only if SubVersion is greater than or equal to 2007
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SundayDelivery", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SundayDelivery")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SundayDelivery { get; set; }
 
         /// <summary>
         /// Sunday delivery disclaimer message.  Applies only if SubVersion is greater than or equal to 2007
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("SundayDeliveryDisclaimer", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("SundayDeliveryDisclaimer")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string SundayDeliveryDisclaimer { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5748,12 +6191,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Optional. Description of service. Example, UPS Next Day Air, UPS Ground etc, as referenced by the Service Code.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Description", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Description")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string Description { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5768,26 +6212,30 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ServiceSummary_EstimatedArrival
     {
-        [Newtonsoft.Json.JsonProperty("Arrival", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Arrival")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public EstimatedArrival_Arrival Arrival { get; set; } = new EstimatedArrival_Arrival();
 
         /// <summary>
         /// Number of business days from Origin to Destination Locations.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("BusinessDaysInTransit", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("BusinessDaysInTransit")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(5, MinimumLength = 1)]
         public string BusinessDaysInTransit { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("Pickup", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Pickup")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         public EstimatedArrival_Pickup Pickup { get; set; } = new EstimatedArrival_Pickup();
 
         /// <summary>
         /// Day of week for arrival. Valid values are: MONTUEWEDTHUFRISAT
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DayOfWeek", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("DayOfWeek")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 1)]
         public string DayOfWeek { get; set; }
@@ -5795,41 +6243,46 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Customer Service call time. Returned for domestic as well as international requests.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("CustomerCenterCutoff", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("CustomerCenterCutoff")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 1)]
         public string CustomerCenterCutoff { get; set; }
 
         /// <summary>
         /// Number of days delayed at customs. Returned for International requests.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("DelayCount", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("DelayCount")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(3, MinimumLength = 1)]
         public string DelayCount { get; set; }
 
         /// <summary>
         /// Number of National holidays during transit. Returned for International requests.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("HolidayCount", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("HolidayCount")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
         public string HolidayCount { get; set; }
 
         /// <summary>
         /// Number of rest days, i.e. non movement. Returned for International requests.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("RestDays", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("RestDays")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
         public string RestDays { get; set; }
 
         /// <summary>
         /// The total number of days in transit from one location to the next. Returned for International requests.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("TotalTransitDays", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("TotalTransitDays")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(5, MinimumLength = 1)]
         public string TotalTransitDays { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5847,7 +6300,8 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// Scheduled Local Delivery Date. Format: YYYYMMDD
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Date", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Date")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(8, MinimumLength = 8)]
         public string Date { get; set; }
@@ -5855,13 +6309,14 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The time UPS will pick up the shipment. This is commit Time. Military Time Format HHMMSS or HHMM
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Time", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Time")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 4)]
         public string Time { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5879,19 +6334,21 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The date UPS picks up the package from the origin. Format: YYYYMMDD. In the event the Pickup date differs from the Ship On Date, provided in the request, a warning message will be returned.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Date", Required = Newtonsoft.Json.Required.Always)]
+        [System.Text.Json.Serialization.JsonPropertyName("Date")]
+        [System.Text.Json.Serialization.JsonRequired]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Date { get; set; }
 
         /// <summary>
         /// The time UPS will pick up the shipment. Military Time Format HHMMSS or HHMM
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("Time", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("Time")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string Time { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5903,12 +6360,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ErrorResponse
     {
-        [Newtonsoft.Json.JsonProperty("response", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("response")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public CommonErrorResponse Response { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5926,12 +6384,13 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The error array containing any errors that occurred.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("errors", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("errors")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public System.Collections.Generic.ICollection<ErrorMessage> Errors { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
@@ -5949,18 +6408,20 @@ namespace Nop.Plugin.Shipping.UPS.API.Rates
         /// <summary>
         /// The error code.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("code", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string Code { get; set; }
 
         /// <summary>
         /// The error message.
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("message", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string Message { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
-        [Newtonsoft.Json.JsonExtensionData]
+        [System.Text.Json.Serialization.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
         {
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }

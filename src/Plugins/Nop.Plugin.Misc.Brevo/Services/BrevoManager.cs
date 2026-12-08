@@ -8,8 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.Net.Http.Headers;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Nop.Core;
 using Nop.Core.Domain.Localization;
 using Nop.Core.Domain.Messages;
@@ -87,6 +85,18 @@ public partial class BrevoManager
     #endregion
 
     #region Utilities
+
+    /// <summary>
+    /// Deserialize JSON to the anonymous type
+    /// </summary>
+    /// <typeparam name="T">Anonymous type</typeparam>
+    /// <param name="json">JSON string</param>
+    /// <param name="template">Anonymous type object</param>
+    /// <returns>Object; default value if JSON is empty</returns>
+    protected static T DeserializeAnonymousType<T>(string json, T template)
+    {
+        return string.IsNullOrWhiteSpace(json) ? default : System.Text.Json.JsonSerializer.Deserialize<T>(json, BrevoDefaults.JsonSerializerOptions);
+    }
 
     /// <summary>
     /// Handle function and get result
@@ -379,7 +389,7 @@ public partial class BrevoManager
                 //check whether there are contacts in the list
                 var contacts = await client.GetContactsFromListAsync(listId);
                 var template = new { contacts = new[] { new { email = string.Empty, emailBlacklisted = false } } };
-                var contactObjects = JsonConvert.DeserializeAnonymousType(contacts.ToJson(), template);
+                var contactObjects = DeserializeAnonymousType(contacts.ToJson(), template);
                 var blackListedEmails = contactObjects?.contacts?.Where(contact => contact.emailBlacklisted)
                     .Select(contact => contact.email).ToList() ?? new List<string>();
 
@@ -715,7 +725,7 @@ public partial class BrevoManager
             var requestContent = await streamReader.ReadToEndAsync();
 
             //parse string to JSON object
-            var unsubscriber = JsonConvert.DeserializeAnonymousType(requestContent,
+            var unsubscriber = DeserializeAnonymousType(requestContent,
                 new { tag = (int?)0, email = string.Empty, date_event = string.Empty });
 
             //we pass the store identifier in the X-Mailin-Tag at sending emails, now get it here
@@ -937,7 +947,7 @@ public partial class BrevoManager
             httpClient.DefaultRequestHeaders.Add(HeaderNames.UserAgent, BrevoDefaults.UserAgentAccountAPI);
             httpClient.DefaultRequestHeaders.Add(HeaderNames.Accept, MimeTypes.ApplicationJson);
 
-            var requestObject = new JObject
+            var requestObject = new Dictionary<string, object>
             {
                 { "partnerName", BrevoDefaults.PartnerName },
                 { "active", true },
@@ -949,7 +959,7 @@ public partial class BrevoManager
                 { "type", "sib" }
             };
 
-            var requestString = JsonConvert.SerializeObject(requestObject);
+            var requestString = System.Text.Json.JsonSerializer.Serialize(requestObject, BrevoDefaults.JsonSerializerOptions);
             var requestContent = new StringContent(requestString, Encoding.Default, MimeTypes.ApplicationJson);
             var requestMessage = new HttpRequestMessage(HttpMethod.Post, "partner/information") { Content = requestContent };
 
@@ -978,14 +988,14 @@ public partial class BrevoManager
             var lists = await client.GetListsAsync(BrevoDefaults.DefaultSynchronizationListsLimit);
 
             //prepare id-name pairs
-            var template = new { lists = new[] { new { id = string.Empty, name = string.Empty } } };
-            var listObjects = JsonConvert.DeserializeAnonymousType(lists.ToJson(), template);
+            var template = new { lists = new[] { new { id = 0L, name = string.Empty } } };
+            var listObjects = DeserializeAnonymousType(lists.ToJson(), template);
             if (listObjects?.lists != null)
             {
                 foreach (var list in listObjects.lists)
                 {
                     if (list != null)
-                        availableLists.Add((list.id, list.name));
+                        availableLists.Add((list.id.ToString(), list.name));
                 }
             }
         }

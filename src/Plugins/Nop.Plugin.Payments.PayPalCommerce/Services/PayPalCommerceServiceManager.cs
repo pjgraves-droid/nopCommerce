@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.WebUtilities;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 using Nop.Core;
 using Nop.Core.Caching;
 using Nop.Core.Domain.Catalog;
@@ -975,8 +975,8 @@ public class PayPalCommerceServiceManager
         return new Dictionary<string, string>(data.GetType().GetProperties().Select(property =>
         {
             var key = property
-                ?.GetCustomAttributes(typeof(JsonPropertyAttribute), false).OfType<JsonPropertyAttribute>().FirstOrDefault()
-                ?.PropertyName ?? string.Empty;
+                ?.GetCustomAttributes(typeof(JsonPropertyNameAttribute), false).OfType<JsonPropertyNameAttribute>().FirstOrDefault()
+                ?.Name ?? string.Empty;
             var value = property.GetValue(data) is bool boolValue
                 ? boolValue.ToString().ToLower()
                 : property.GetValue(data)?.ToString();
@@ -1158,7 +1158,7 @@ public class PayPalCommerceServiceManager
                 product = new MessageConfiguration(),
                 checkout = new MessageConfiguration()
             };
-            payLaterConfig = JsonConvert.DeserializeAnonymousType(settings.PayLaterConfig ?? string.Empty, payLaterConfig);
+            payLaterConfig = PayPalCommerceJsonSerializer.DeserializeAnonymousType(settings.PayLaterConfig, payLaterConfig);
             var config = placement switch
             {
                 ButtonPlacement.Cart => payLaterConfig?.cart,
@@ -1166,7 +1166,7 @@ public class PayPalCommerceServiceManager
                 ButtonPlacement.PaymentMethod => payLaterConfig?.checkout,
                 _ => null
             };
-            var messageConfig = !string.IsNullOrEmpty(config?.Status) ? JsonConvert.SerializeObject(config, Formatting.Indented) : "{}";
+            var messageConfig = !string.IsNullOrEmpty(config?.Status) ? PayPalCommerceJsonSerializer.Serialize(config, PayPalCommerceJsonSerializer.IndentedOptions) : "{}";
 
             return ((scriptUrl, clientToken, userToken), (email, fullName), (messageConfig, amount));
         });
@@ -1199,7 +1199,7 @@ public class PayPalCommerceServiceManager
                 product = new MessageConfiguration(),
                 checkout = new MessageConfiguration()
             };
-            payLaterConfig = JsonConvert.DeserializeAnonymousType(settings.PayLaterConfig ?? string.Empty, payLaterConfig);
+            payLaterConfig = PayPalCommerceJsonSerializer.DeserializeAnonymousType(settings.PayLaterConfig, payLaterConfig);
             var config = placement switch
             {
                 ButtonPlacement.Cart => payLaterConfig?.cart,
@@ -1207,7 +1207,7 @@ public class PayPalCommerceServiceManager
                 ButtonPlacement.PaymentMethod => payLaterConfig?.checkout,
                 _ => null
             };
-            var messageConfig = !string.IsNullOrEmpty(config?.Status) ? JsonConvert.SerializeObject(config, Formatting.Indented) : "{}";
+            var messageConfig = !string.IsNullOrEmpty(config?.Status) ? PayPalCommerceJsonSerializer.Serialize(config, PayPalCommerceJsonSerializer.IndentedOptions) : "{}";
 
             return (messageConfig, amount, currencyCode);
         });
@@ -2771,18 +2771,18 @@ public class PayPalCommerceServiceManager
                     TransmissionSig = request.Headers["PAYPAL-TRANSMISSION-SIG"],
                     TransmissionTime = request.Headers["PAYPAL-TRANSMISSION-TIME"],
                     WebhookId = webhook.Id,
-                    WebhookEvent = new(webhookEvent)
+                    WebhookEvent = webhookEvent
                 };
                 var result = await _httpClient.RequestAsync<CreateWebhookSignatureRequest, CreateWebhookSignatureResponse>(verifyRequest, settings);
 
                 if (result?.VerificationStatus?.ToUpper() != WebhookSignatureVerificationStatusType.SUCCESS.ToString())
                     throw new NopException("Webhook error", new NopException($"Webhook signature verification {result?.VerificationStatus}"));
 
-                return JsonConvert.DeserializeObject<Event<TResource>>(webhookEvent)?.Resource;
+                return PayPalCommerceJsonSerializer.Deserialize<Event<TResource>>(webhookEvent)?.Resource;
             }
 
             //try to get webhook resource
-            var webhookResourceType = JsonConvert.DeserializeObject<Event<WebhookResource>>(webhookEvent)?.ResourceType;
+            var webhookResourceType = PayPalCommerceJsonSerializer.Deserialize<Event<WebhookResource>>(webhookEvent)?.ResourceType;
             var webhookResource = webhookResourceType switch
             {
                 var type when string.Equals(type, nameof(Authorization), StringComparison.InvariantCultureIgnoreCase)
@@ -2802,7 +2802,7 @@ public class PayPalCommerceServiceManager
             if (paymentToken is not null)
             {
                 //payment token actions
-                var eventType = JsonConvert.DeserializeObject<Event<WebhookResource>>(webhookEvent)?.EventType;
+                var eventType = PayPalCommerceJsonSerializer.Deserialize<Event<WebhookResource>>(webhookEvent)?.EventType;
                 var paymentTokenCreated = string.Equals(eventType, "VAULT.PAYMENT-TOKEN.CREATED", StringComparison.InvariantCultureIgnoreCase);
                 var paymentTokenDeleted =
                     string.Equals(eventType, "VAULT.PAYMENT-TOKEN.DELETION-INITIATED", StringComparison.InvariantCultureIgnoreCase) ||
@@ -2860,7 +2860,7 @@ public class PayPalCommerceServiceManager
             await _orderService.InsertOrderNoteAsync(new()
             {
                 OrderId = nopOrder.Id,
-                Note = $"Webhook details: {Environment.NewLine}{Newtonsoft.Json.Linq.JToken.Parse(webhookEvent).ToString(Formatting.Indented)}",
+                Note = $"Webhook details: {Environment.NewLine}{PayPalCommerceJsonSerializer.FormatIndented(webhookEvent)}",
                 DisplayToCustomer = false,
                 CreatedOnUtc = DateTime.UtcNow
             });

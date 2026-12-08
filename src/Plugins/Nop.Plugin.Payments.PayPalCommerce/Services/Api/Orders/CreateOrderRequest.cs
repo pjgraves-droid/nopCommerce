@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Orders;
@@ -14,7 +14,7 @@ public class CreateOrderRequest : Order, IAuthorizedRequest
     /// <summary>
     /// Gets or sets the payer experience during the approval process for the payment with PayPal.<blockquote><strong>Note:</strong> Partners and Marketplaces might configure <code>brand_name</code> and <code>shipping_preference</code> during partner account setup, which overrides the request values.</blockquote>
     /// </summary>
-    [JsonProperty(PropertyName = "application_context")]
+    [JsonPropertyName("application_context")]
     public ApplicationContext ApplicationContext { get; set; }
 
     /// <summary>

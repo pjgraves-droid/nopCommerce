@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json;
 using Nop.Plugin.Shipping.UPS.Services;
 
 namespace Nop.Plugin.Shipping.UPS.API.Rates;
@@ -34,9 +34,9 @@ public partial class RateClient
         return response.RateResponse;
     }
 
-    static partial void UpdateJsonSerializerSettings(JsonSerializerSettings settings)
+    static partial void UpdateJsonSerializerSettings(JsonSerializerOptions settings)
     {
-        settings.ContractResolver = new NullToEmptyStringResolver();
+        UPSJsonSerializerOptions.Configure(settings);
     }
 
     partial void ProcessResponse(HttpClient client, HttpResponseMessage response)

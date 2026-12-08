@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
@@ -12,19 +12,19 @@ public class Payments
     /// <summary>
     /// Gets or sets the array of authorized payments for a purchase unit. A purchase unit can have zero or more authorized payments.
     /// </summary>
-    [JsonProperty(PropertyName = "authorizations")]
+    [JsonPropertyName("authorizations")]
     public List<Authorization> Authorizations { get; set; }
 
     /// <summary>
     /// Gets or sets the array of captured payments for a purchase unit. A purchase unit can have zero or more captured payments.
     /// </summary>
-    [JsonProperty(PropertyName = "captures")]
+    [JsonPropertyName("captures")]
     public List<Capture> Captures { get; set; }
 
     /// <summary>
     /// Gets or sets the array of refunds for a purchase unit. A purchase unit can have zero or more refunds.
     /// </summary>
-    [JsonProperty(PropertyName = "refunds")]
+    [JsonPropertyName("refunds")]
     public List<Refund> Refunds { get; set; }
 
     #endregion
