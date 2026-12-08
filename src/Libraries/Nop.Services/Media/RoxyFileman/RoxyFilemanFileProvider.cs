@@ -18,6 +18,8 @@ using SkiaSharp;
      protected INopFileProvider _nopFileProvider;
      protected readonly MediaSettings _mediaSettings;
 
+     private static readonly SemaphoreSlim _configurationLock = new(1, 1);
+
      #endregion
 
      #region Ctor
@@ -282,62 +284,71 @@ using SkiaSharp;
              return Singleton<RoxyFilemanConfig>.Instance;
          }
 
-         var filePath = _nopFileProvider.GetAbsolutePath(NopRoxyFilemanDefaults.ConfigurationFile);
-
-         //create file if not exists
-         _nopFileProvider.CreateFile(filePath);
-
-         //try to read existing configuration
-         var existingText = await _nopFileProvider.ReadAllTextAsync(filePath, Encoding.UTF8);
-         var existingConfiguration = JsonConvert.DeserializeObject<RoxyFilemanConfig>(existingText);
-
-         //create configuration
-         var configuration = new RoxyFilemanConfig
+         //serialize reads and rewrites so a concurrent request never reads a truncated file and saves defaults over it
+         await _configurationLock.WaitAsync();
+         try
          {
-             FILES_ROOT = existingConfiguration?.FILES_ROOT ?? NopRoxyFilemanDefaults.DefaultRootDirectory,
-             SESSION_PATH_KEY = existingConfiguration?.SESSION_PATH_KEY ?? string.Empty,
-             THUMBS_VIEW_WIDTH = existingConfiguration?.THUMBS_VIEW_WIDTH ?? 140,
-             THUMBS_VIEW_HEIGHT = existingConfiguration?.THUMBS_VIEW_HEIGHT ?? 120,
-             PREVIEW_THUMB_WIDTH = existingConfiguration?.PREVIEW_THUMB_WIDTH ?? 300,
-             PREVIEW_THUMB_HEIGHT = existingConfiguration?.PREVIEW_THUMB_HEIGHT ?? 200,
-             MAX_IMAGE_WIDTH = existingConfiguration?.MAX_IMAGE_WIDTH ?? _mediaSettings.MaximumImageSize,
-             MAX_IMAGE_HEIGHT = existingConfiguration?.MAX_IMAGE_HEIGHT ?? _mediaSettings.MaximumImageSize,
-             DEFAULTVIEW = existingConfiguration?.DEFAULTVIEW ?? "list",
-             FORBIDDEN_UPLOADS = existingConfiguration?.FORBIDDEN_UPLOADS ?? string.Join(" ", NopRoxyFilemanDefaults.ForbiddenUploadExtensions),
-             ALLOWED_UPLOADS = existingConfiguration?.ALLOWED_UPLOADS ?? string.Empty,
-             FILEPERMISSIONS = existingConfiguration?.FILEPERMISSIONS ?? "0644",
-             DIRPERMISSIONS = existingConfiguration?.DIRPERMISSIONS ?? "0755",
-             LANG = existingConfiguration?.LANG ?? lang,
-             DATEFORMAT = existingConfiguration?.DATEFORMAT ?? "dd/MM/yyyy HH:mm",
-             OPEN_LAST_DIR = existingConfiguration?.OPEN_LAST_DIR ?? "yes",
+             var filePath = _nopFileProvider.GetAbsolutePath(NopRoxyFilemanDefaults.ConfigurationFile);
 
-             //no need user to configure
-             INTEGRATION = "custom",
-             RETURN_URL_PREFIX = $"{pathBase}/images/uploaded/",
-             DIRLIST = $"{pathBase}/Admin/RoxyFileman/DirectoriesList",
-             CREATEDIR = $"{pathBase}/Admin/RoxyFileman/CreateDirectory",
-             DELETEDIR = $"{pathBase}/Admin/RoxyFileman/DeleteDirectory",
-             MOVEDIR = $"{pathBase}/Admin/RoxyFileman/MoveDirectory",
-             COPYDIR = $"{pathBase}/Admin/RoxyFileman/CopyDirectory",
-             RENAMEDIR = $"{pathBase}/Admin/RoxyFileman/RenameDirectory",
-             FILESLIST = $"{pathBase}/Admin/RoxyFileman/FilesList",
-             UPLOAD = $"{pathBase}/Admin/RoxyFileman/UploadFiles",
-             DOWNLOAD = $"{pathBase}/Admin/RoxyFileman/DownloadFile",
-             DOWNLOADDIR = $"{pathBase}/Admin/RoxyFileman/DownloadDirectory",
-             DELETEFILE = $"{pathBase}/Admin/RoxyFileman/DeleteFile",
-             MOVEFILE = $"{pathBase}/Admin/RoxyFileman/MoveFile",
-             COPYFILE = $"{pathBase}/Admin/RoxyFileman/CopyFile",
-             RENAMEFILE = $"{pathBase}/Admin/RoxyFileman/RenameFile",
-             GENERATETHUMB = $"{pathBase}/Admin/RoxyFileman/CreateImageThumbnail"
-         };
+             //create file if not exists
+             _nopFileProvider.CreateFile(filePath);
 
-         //save the file
-         var text = JsonConvert.SerializeObject(configuration, Formatting.Indented);
-         await File.WriteAllTextAsync(filePath, text, Encoding.UTF8);
+             //try to read existing configuration
+             var existingText = await _nopFileProvider.ReadAllTextAsync(filePath, Encoding.UTF8);
+             var existingConfiguration = JsonConvert.DeserializeObject<RoxyFilemanConfig>(existingText);
 
-         Singleton<RoxyFilemanConfig>.Instance = configuration;
+             //create configuration
+             var configuration = new RoxyFilemanConfig
+             {
+                 FILES_ROOT = existingConfiguration?.FILES_ROOT ?? NopRoxyFilemanDefaults.DefaultRootDirectory,
+                 SESSION_PATH_KEY = existingConfiguration?.SESSION_PATH_KEY ?? string.Empty,
+                 THUMBS_VIEW_WIDTH = existingConfiguration?.THUMBS_VIEW_WIDTH ?? 140,
+                 THUMBS_VIEW_HEIGHT = existingConfiguration?.THUMBS_VIEW_HEIGHT ?? 120,
+                 PREVIEW_THUMB_WIDTH = existingConfiguration?.PREVIEW_THUMB_WIDTH ?? 300,
+                 PREVIEW_THUMB_HEIGHT = existingConfiguration?.PREVIEW_THUMB_HEIGHT ?? 200,
+                 MAX_IMAGE_WIDTH = existingConfiguration?.MAX_IMAGE_WIDTH ?? _mediaSettings.MaximumImageSize,
+                 MAX_IMAGE_HEIGHT = existingConfiguration?.MAX_IMAGE_HEIGHT ?? _mediaSettings.MaximumImageSize,
+                 DEFAULTVIEW = existingConfiguration?.DEFAULTVIEW ?? "list",
+                 FORBIDDEN_UPLOADS = existingConfiguration?.FORBIDDEN_UPLOADS ?? string.Join(" ", NopRoxyFilemanDefaults.ForbiddenUploadExtensions),
+                 ALLOWED_UPLOADS = existingConfiguration?.ALLOWED_UPLOADS ?? string.Empty,
+                 FILEPERMISSIONS = existingConfiguration?.FILEPERMISSIONS ?? "0644",
+                 DIRPERMISSIONS = existingConfiguration?.DIRPERMISSIONS ?? "0755",
+                 LANG = existingConfiguration?.LANG ?? lang,
+                 DATEFORMAT = existingConfiguration?.DATEFORMAT ?? "dd/MM/yyyy HH:mm",
+                 OPEN_LAST_DIR = existingConfiguration?.OPEN_LAST_DIR ?? "yes",
 
-         return configuration;
+                 //no need user to configure
+                 INTEGRATION = "custom",
+                 RETURN_URL_PREFIX = $"{pathBase}/images/uploaded/",
+                 DIRLIST = $"{pathBase}/Admin/RoxyFileman/DirectoriesList",
+                 CREATEDIR = $"{pathBase}/Admin/RoxyFileman/CreateDirectory",
+                 DELETEDIR = $"{pathBase}/Admin/RoxyFileman/DeleteDirectory",
+                 MOVEDIR = $"{pathBase}/Admin/RoxyFileman/MoveDirectory",
+                 COPYDIR = $"{pathBase}/Admin/RoxyFileman/CopyDirectory",
+                 RENAMEDIR = $"{pathBase}/Admin/RoxyFileman/RenameDirectory",
+                 FILESLIST = $"{pathBase}/Admin/RoxyFileman/FilesList",
+                 UPLOAD = $"{pathBase}/Admin/RoxyFileman/UploadFiles",
+                 DOWNLOAD = $"{pathBase}/Admin/RoxyFileman/DownloadFile",
+                 DOWNLOADDIR = $"{pathBase}/Admin/RoxyFileman/DownloadDirectory",
+                 DELETEFILE = $"{pathBase}/Admin/RoxyFileman/DeleteFile",
+                 MOVEFILE = $"{pathBase}/Admin/RoxyFileman/MoveFile",
+                 COPYFILE = $"{pathBase}/Admin/RoxyFileman/CopyFile",
+                 RENAMEFILE = $"{pathBase}/Admin/RoxyFileman/RenameFile",
+                 GENERATETHUMB = $"{pathBase}/Admin/RoxyFileman/CreateImageThumbnail"
+             };
+
+             //save the file
+             var text = JsonConvert.SerializeObject(configuration, Formatting.Indented);
+             await File.WriteAllTextAsync(filePath, text, Encoding.UTF8);
+
+             Singleton<RoxyFilemanConfig>.Instance = configuration;
+
+             return configuration;
+         }
+         finally
+         {
+             _configurationLock.Release();
+         }
      }
 
      /// <summary>
