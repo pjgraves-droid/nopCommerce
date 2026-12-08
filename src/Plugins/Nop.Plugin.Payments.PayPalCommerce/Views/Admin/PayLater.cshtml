@@ -1,6 +1,19 @@
 ﻿@model PayLaterConfigurationModel
 
+@using System.Text.Json
+@using System.Text.Json.Nodes
+
 @{
+    var config = "{}";
+    try
+    {
+        if (JsonNode.Parse(Model.Config ?? "{}") is JsonObject configObject)
+            config = configObject.ToJsonString();
+    }
+    catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException)
+    {
+    }
+
     Layout = "_ConfigurePlugin";
     NopHtml.SetActiveMenuItemSystemName($"{PayPalCommerceDefaults.SystemName} Pay Later");
 }
@@ -20,7 +33,7 @@
 <script asp-asp-location="Footer">
     $(function () {
         window.merchantConfigurators?.Messaging({
-            config: @Html.Raw(Model.Config),
+            config: @Html.Raw(config),
             locale: '@Model.Locale',
             merchantIdentifier: '@Model.ClientId',
             partnerClientId: '@(Model.UseSandbox ? PayPalCommerceDefaults.Onboarding.ClientId.Sandbox : PayPalCommerceDefaults.Onboarding.ClientId.Live)',

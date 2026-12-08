@@ -1,5 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Core;
 using Nop.Core.Configuration;
@@ -602,6 +604,26 @@ public class PayPalCommerceController : BasePluginController
 
     #region Pay Later
 
+    private static bool TryNormalizePayLaterConfig(string config, out string normalizedConfig)
+    {
+        normalizedConfig = null;
+        if (string.IsNullOrWhiteSpace(config))
+            return false;
+
+        try
+        {
+            if (JsonNode.Parse(config) is not JsonObject configObject)
+                return false;
+
+            normalizedConfig = configObject.ToJsonString();
+            return true;
+        }
+        catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
     [CheckPermission(StandardPermission.Configuration.MANAGE_PAYMENT_METHODS)]
     public async Task<IActionResult> PayLater()
     {
@@ -614,7 +636,7 @@ public class PayPalCommerceController : BasePluginController
         {
             ClientId = settings.ClientId,
             UseSandbox = settings.UseSandbox,
-            Config = !string.IsNullOrEmpty(settings.PayLaterConfig) ? settings.PayLaterConfig : "{}",
+            Config = TryNormalizePayLaterConfig(settings.PayLaterConfig, out var storedConfig) ? storedConfig : "{}",
             Locale = language.LanguageCulture?.Replace('-', '_') ?? "en_US"
         };
 
@@ -629,7 +651,10 @@ public class PayPalCommerceController : BasePluginController
         if (!settings.UseSandbox && !settings.ConfiguratorSupported)
             return ErrorJson("Merchant messaging configurator is not available");
 
-        settings.PayLaterConfig = config;
+        if (!TryNormalizePayLaterConfig(config, out var normalizedConfig))
+            return ErrorJson("Invalid Pay Later configuration");
+
+        settings.PayLaterConfig = normalizedConfig;
         await SaveSettingAsync(settings, setting => setting.PayLaterConfig, storeId);
         await _settingService.ClearCacheAsync();
 
