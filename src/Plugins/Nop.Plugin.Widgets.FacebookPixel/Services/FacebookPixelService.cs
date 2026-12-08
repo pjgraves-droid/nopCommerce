@@ -533,7 +533,7 @@ public class FacebookPixelService
                     => nestedArray.OfType<JsonObject>().Select(obj => getProperties(obj)).ToList(),
                 JsonValue value => getValue(value),
                 null => null,
-                var node => (object)node.ToJsonString()
+                var node => (object)node
             })).ToList();
         }
 
