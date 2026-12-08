@@ -68,6 +68,32 @@ public partial class DiscountController : BaseAdminController
 
     #endregion
 
+    #region Utilities
+
+    /// <summary>
+    /// Get a discount by identifier if the current user has access to it
+    /// </summary>
+    /// <param name="discountId">Discount identifier</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains the discount; null if not found or the current vendor does not own it
+    /// </returns>
+    protected virtual async Task<Discount> GetAccessibleDiscountAsync(int discountId)
+    {
+        var discount = await _discountService.GetDiscountByIdAsync(discountId);
+        if (discount == null)
+            return null;
+
+        //a vendor should have access only to his discounts
+        var currentVendor = await _workContext.GetCurrentVendorAsync();
+        if (currentVendor != null && discount.VendorId != currentVendor.Id)
+            return null;
+
+        return discount;
+    }
+
+    #endregion
+
     #region Methods
 
     #region Discounts
@@ -258,27 +284,42 @@ public partial class DiscountController : BaseAdminController
         var discountRequirementRule = await _discountPluginManager.LoadPluginBySystemNameAsync(systemName)
             ?? throw new ArgumentException("Discount requirement rule could not be loaded");
 
-        var discount = await _discountService.GetDiscountByIdAsync(discountId)
-            ?? throw new ArgumentException("Discount could not be loaded");
+        var discount = await GetAccessibleDiscountAsync(discountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
+
+        if (discountRequirementId.HasValue && await _discountService.GetDiscountRequirementByIdAsync(discountRequirementId.Value) is DiscountRequirement requirement
+            && requirement.DiscountId != discount.Id)
+        {
+            return await AccessDeniedJsonAsync();
+        }
 
         var url = discountRequirementRule.GetConfigurationUrl(discount.Id, discountRequirementId);
 
         return Json(new { url });
     }
 
+    [HttpPost]
     [CheckPermission(StandardPermission.Promotions.DISCOUNTS_VIEW)]
     public virtual async Task<IActionResult> GetDiscountRequirements(int discountId, int discountRequirementId,
         int? parentId, int? interactionTypeId, bool deleteRequirement)
     {
         var requirements = new List<DiscountRequirementRuleModel>();
 
-        var discount = await _discountService.GetDiscountByIdAsync(discountId);
+        var discount = await GetAccessibleDiscountAsync(discountId);
         if (discount == null)
             return Json(requirements);
 
         var discountRequirement = await _discountService.GetDiscountRequirementByIdAsync(discountRequirementId);
+        if (discountRequirement != null && discountRequirement.DiscountId != discount.Id)
+            return await AccessDeniedJsonAsync();
+
         if (discountRequirement != null)
         {
+            //deleting or changing requirements is allowed only to users who can edit discounts
+            if (!await _permissionService.AuthorizeAsync(StandardPermission.Promotions.DISCOUNTS_CREATE_EDIT_DELETE))
+                return await AccessDeniedJsonAsync();
+
             //delete
             if (deleteRequirement)
             {
@@ -316,7 +357,14 @@ public partial class DiscountController : BaseAdminController
 
                 //set parent identifier if specified
                 if (parentId.HasValue)
+                {
+                    //the parent group should belong to the same discount
+                    var parentRequirement = await _discountService.GetDiscountRequirementByIdAsync(parentId.Value);
+                    if (parentRequirement == null || parentRequirement.DiscountId != discount.Id || !parentRequirement.IsGroup)
+                        return await AccessDeniedJsonAsync();
+
                     discountRequirement.ParentId = parentId.Value;
+                }
                 else
                 {
                     //or default group identifier
@@ -353,10 +401,13 @@ public partial class DiscountController : BaseAdminController
         return Json(new { Requirements = requirements, AvailableGroups = availableRequirementGroups });
     }
 
+    [HttpPost]
     [CheckPermission(StandardPermission.Promotions.DISCOUNTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> AddNewGroup(int discountId, string name)
     {
-        var discount = await _discountService.GetDiscountByIdAsync(discountId) ?? throw new ArgumentException("Discount could not be loaded");
+        var discount = await GetAccessibleDiscountAsync(discountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
 
         var defaultGroup = (await _discountService.GetAllDiscountRequirementsAsync(discount.Id, true)).FirstOrDefault(requirement => requirement.IsGroup);
         if (defaultGroup == null)
@@ -420,8 +471,9 @@ public partial class DiscountController : BaseAdminController
     public virtual async Task<IActionResult> ProductList(DiscountProductSearchModel searchModel)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(searchModel.DiscountId)
-            ?? throw new ArgumentException("No discount found with the specified id");
+        var discount = await GetAccessibleDiscountAsync(searchModel.DiscountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
 
         //prepare model
         var model = await _discountModelFactory.PrepareDiscountProductListModelAsync(searchModel, discount);
@@ -429,16 +481,23 @@ public partial class DiscountController : BaseAdminController
         return Json(model);
     }
 
+    [HttpPost]
     [CheckPermission(StandardPermission.Promotions.DISCOUNTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> ProductDelete(int discountId, int productId)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(discountId)
-            ?? throw new ArgumentException("No discount found with the specified id", nameof(discountId));
+        var discount = await GetAccessibleDiscountAsync(discountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
 
         //try to get a product with the specified id
         var product = await _productService.GetProductByIdAsync(productId)
             ?? throw new ArgumentException("No product found with the specified id", nameof(productId));
+
+        //a vendor should have access only to his products
+        var currentVendor = await _workContext.GetCurrentVendorAsync();
+        if (currentVendor != null && product.VendorId != currentVendor.Id)
+            return await AccessDeniedJsonAsync();
 
         //remove discount
         if (await _productService.GetDiscountAppliedToProductAsync(product.Id, discount.Id) is DiscountProductMapping discountProductMapping)
@@ -452,6 +511,9 @@ public partial class DiscountController : BaseAdminController
     [CheckPermission(StandardPermission.Promotions.DISCOUNTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> ProductAddPopup(int discountId)
     {
+        if (await GetAccessibleDiscountAsync(discountId) == null)
+            return AccessDeniedView();
+
         //prepare model
         var model = await _discountModelFactory.PrepareAddProductToDiscountSearchModelAsync(new AddProductToDiscountSearchModel());
 
@@ -474,10 +536,17 @@ public partial class DiscountController : BaseAdminController
     public virtual async Task<IActionResult> ProductAddPopup(AddProductToDiscountModel model)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(model.DiscountId)
-            ?? throw new ArgumentException("No discount found with the specified id");
+        var discount = await GetAccessibleDiscountAsync(model.DiscountId);
+        if (discount == null)
+            return AccessDeniedView();
 
         var selectedProducts = await _productService.GetProductsByIdsAsync(model.SelectedProductIds.ToArray());
+
+        //a vendor should have access only to his products
+        var currentVendor = await _workContext.GetCurrentVendorAsync();
+        if (currentVendor != null)
+            selectedProducts = selectedProducts.Where(product => product.VendorId == currentVendor.Id).ToList();
+
         if (selectedProducts.Any())
         {
             foreach (var product in selectedProducts)
@@ -503,8 +572,9 @@ public partial class DiscountController : BaseAdminController
     public virtual async Task<IActionResult> CategoryList(DiscountCategorySearchModel searchModel)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(searchModel.DiscountId)
-            ?? throw new ArgumentException("No discount found with the specified id");
+        var discount = await GetAccessibleDiscountAsync(searchModel.DiscountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
 
         //prepare model
         var model = await _discountModelFactory.PrepareDiscountCategoryListModelAsync(searchModel, discount);
@@ -512,12 +582,14 @@ public partial class DiscountController : BaseAdminController
         return Json(model);
     }
 
+    [HttpPost]
     [CheckPermission(StandardPermission.Promotions.DISCOUNTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> CategoryDelete(int discountId, int categoryId)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(discountId)
-            ?? throw new ArgumentException("No discount found with the specified id", nameof(discountId));
+        var discount = await GetAccessibleDiscountAsync(discountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
 
         //try to get a category with the specified id
         var category = await _categoryService.GetCategoryByIdAsync(categoryId)
@@ -535,6 +607,9 @@ public partial class DiscountController : BaseAdminController
     [CheckPermission(StandardPermission.Promotions.DISCOUNTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> CategoryAddPopup(int discountId)
     {
+        if (await GetAccessibleDiscountAsync(discountId) == null)
+            return AccessDeniedView();
+
         //prepare model
         var model = await _discountModelFactory.PrepareAddCategoryToDiscountSearchModelAsync(new AddCategoryToDiscountSearchModel());
 
@@ -557,8 +632,9 @@ public partial class DiscountController : BaseAdminController
     public virtual async Task<IActionResult> CategoryAddPopup(AddCategoryToDiscountModel model)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(model.DiscountId)
-            ?? throw new ArgumentException("No discount found with the specified id");
+        var discount = await GetAccessibleDiscountAsync(model.DiscountId);
+        if (discount == null)
+            return AccessDeniedView();
 
         foreach (var id in model.SelectedCategoryIds)
         {
@@ -586,8 +662,9 @@ public partial class DiscountController : BaseAdminController
     public virtual async Task<IActionResult> ManufacturerList(DiscountManufacturerSearchModel searchModel)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(searchModel.DiscountId)
-            ?? throw new ArgumentException("No discount found with the specified id");
+        var discount = await GetAccessibleDiscountAsync(searchModel.DiscountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
 
         //prepare model
         var model = await _discountModelFactory.PrepareDiscountManufacturerListModelAsync(searchModel, discount);
@@ -595,12 +672,14 @@ public partial class DiscountController : BaseAdminController
         return Json(model);
     }
 
+    [HttpPost]
     [CheckPermission(StandardPermission.Promotions.DISCOUNTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> ManufacturerDelete(int discountId, int manufacturerId)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(discountId)
-            ?? throw new ArgumentException("No discount found with the specified id", nameof(discountId));
+        var discount = await GetAccessibleDiscountAsync(discountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
 
         //try to get a manufacturer with the specified id
         var manufacturer = await _manufacturerService.GetManufacturerByIdAsync(manufacturerId)
@@ -618,6 +697,9 @@ public partial class DiscountController : BaseAdminController
     [CheckPermission(StandardPermission.Promotions.DISCOUNTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> ManufacturerAddPopup(int discountId)
     {
+        if (await GetAccessibleDiscountAsync(discountId) == null)
+            return AccessDeniedView();
+
         //prepare model
         var model = await _discountModelFactory.PrepareAddManufacturerToDiscountSearchModelAsync(new AddManufacturerToDiscountSearchModel());
 
@@ -640,8 +722,9 @@ public partial class DiscountController : BaseAdminController
     public virtual async Task<IActionResult> ManufacturerAddPopup(AddManufacturerToDiscountModel model)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(model.DiscountId)
-            ?? throw new ArgumentException("No discount found with the specified id");
+        var discount = await GetAccessibleDiscountAsync(model.DiscountId);
+        if (discount == null)
+            return AccessDeniedView();
 
         foreach (var id in model.SelectedManufacturerIds)
         {
@@ -669,8 +752,9 @@ public partial class DiscountController : BaseAdminController
     public virtual async Task<IActionResult> UsageHistoryList(DiscountUsageHistorySearchModel searchModel)
     {
         //try to get a discount with the specified id
-        var discount = await _discountService.GetDiscountByIdAsync(searchModel.DiscountId)
-            ?? throw new ArgumentException("No discount found with the specified id");
+        var discount = await GetAccessibleDiscountAsync(searchModel.DiscountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
 
         //prepare model
         var model = await _discountModelFactory.PrepareDiscountUsageHistoryListModelAsync(searchModel, discount);
@@ -683,12 +767,17 @@ public partial class DiscountController : BaseAdminController
     public virtual async Task<IActionResult> UsageHistoryDelete(int discountId, int id)
     {
         //try to get a discount with the specified id
-        _ = await _discountService.GetDiscountByIdAsync(discountId)
-            ?? throw new ArgumentException("No discount found with the specified id", nameof(discountId));
+        var discount = await GetAccessibleDiscountAsync(discountId);
+        if (discount == null)
+            return await AccessDeniedJsonAsync();
 
         //try to get a discount usage history entry with the specified id
         var discountUsageHistoryEntry = await _discountService.GetDiscountUsageHistoryByIdAsync(id)
             ?? throw new ArgumentException("No discount usage history entry found with the specified id", nameof(id));
+
+        //the usage history entry should belong to the specified discount
+        if (discountUsageHistoryEntry.DiscountId != discount.Id)
+            return await AccessDeniedJsonAsync();
 
         await _discountService.DeleteDiscountUsageHistoryAsync(discountUsageHistoryEntry);
 
