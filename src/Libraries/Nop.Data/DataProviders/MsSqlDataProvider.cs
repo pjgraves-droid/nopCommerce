@@ -195,8 +195,8 @@ public partial class MsSqlNopDataProvider : BaseDataProvider, INopDataProvider
     public virtual async Task BackupDatabaseAsync(string fileName)
     {
         using var currentConnection = CreateDataConnection();
-        var commandText = $"BACKUP DATABASE [{currentConnection.Connection.Database}] TO DISK = '{fileName}' WITH FORMAT";
-        await currentConnection.ExecuteAsync(commandText);
+        var commandText = $"BACKUP DATABASE [{currentConnection.Connection.Database}] TO DISK = @path WITH FORMAT";
+        await currentConnection.ExecuteAsync(commandText, new DataParameter("path", fileName, DataType.NVarChar));
     }
 
     /// <summary>
@@ -211,7 +211,7 @@ public partial class MsSqlNopDataProvider : BaseDataProvider, INopDataProvider
             "DECLARE @ErrorMessage NVARCHAR(4000)\n" +
             "ALTER DATABASE [{0}] SET OFFLINE WITH ROLLBACK IMMEDIATE\n" +
             "BEGIN TRY\n" +
-            "RESTORE DATABASE [{0}] FROM DISK = '{1}' WITH REPLACE\n" +
+            "RESTORE DATABASE [{0}] FROM DISK = @path WITH REPLACE\n" +
             "END TRY\n" +
             "BEGIN CATCH\n" +
             "SET @ErrorMessage = ERROR_MESSAGE()\n" +
@@ -221,10 +221,9 @@ public partial class MsSqlNopDataProvider : BaseDataProvider, INopDataProvider
             "BEGIN\n" +
             "RAISERROR (@ErrorMessage, 16, 1)\n" +
             "END",
-            currentConnection.Connection.Database,
-            backupFileName);
+            currentConnection.Connection.Database);
 
-        await currentConnection.ExecuteAsync(commandText);
+        await currentConnection.ExecuteAsync(commandText, new DataParameter("path", backupFileName, DataType.NVarChar));
     }
 
     /// <summary>

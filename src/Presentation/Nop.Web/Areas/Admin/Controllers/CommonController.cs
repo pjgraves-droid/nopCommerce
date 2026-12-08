@@ -269,12 +269,13 @@ public partial class CommonController : BaseAdminController
         var action = await Request.GetFormValueAsync("action");
 
         var fileName = await Request.GetFormValueAsync("backupFileName");
-        fileName = _fileProvider.GetFileName(_fileProvider.GetAbsolutePath(fileName));
-
-        var backupPath = _maintenanceService.GetBackupPath(fileName);
 
         try
         {
+            var backupPath = _maintenanceService.GetAllBackupFiles()
+                .FirstOrDefault(file => string.Equals(_fileProvider.GetFileName(file), fileName, StringComparison.Ordinal))
+                ?? throw new NopException("Backup file not found");
+
             switch (action)
             {
                 case "delete-backup":
