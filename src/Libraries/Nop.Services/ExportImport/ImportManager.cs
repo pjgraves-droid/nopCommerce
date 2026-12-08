@@ -1977,6 +1977,10 @@ public partial class ImportManager : IImportManager
                 }
             }
 
+            //ensure that the current customer cannot add to "Administrators" system role if he's not an admin himself
+            if (!currentCustomerIsAdmin)
+                rolesToSave.RemoveAll(roleId => allRoles.Any(r => r.Id == roleId && r.SystemName == NopCustomerDefaults.AdministratorsRoleName));
+
             if (isNew)
                 await _customerService.InsertCustomerAsync(customer);
             else
@@ -1989,10 +1993,6 @@ public partial class ImportManager : IImportManager
                 var role = allRoles.FirstOrDefault(r => r.Id == roleId);
 
                 if (role == null || customerRoles.Any(cr => cr.Id == roleId))
-                    continue;
-
-                //ensure that the current customer cannot add to "Administrators" system role if he's not an admin himself
-                if (role.SystemName == NopCustomerDefaults.AdministratorsRoleName && !currentCustomerIsAdmin)
                     continue;
 
                 await _customerService.AddCustomerRoleMappingAsync(
