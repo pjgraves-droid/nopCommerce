@@ -337,6 +337,13 @@ public partial class DiscountController : BaseAdminController
             //or update the requirement
             else
             {
+                //the parent group should belong to the same discount
+                if (parentId.HasValue && (await _discountService.GetDiscountRequirementByIdAsync(parentId.Value) is not DiscountRequirement parentRequirement
+                    || parentRequirement.DiscountId != discount.Id || !parentRequirement.IsGroup))
+                {
+                    return await AccessDeniedJsonAsync();
+                }
+
                 var defaultGroupId = (await _discountService.GetAllDiscountRequirementsAsync(discount.Id, true)).FirstOrDefault(requirement => requirement.IsGroup)?.Id ?? 0;
                 if (defaultGroupId == 0)
                 {
@@ -357,14 +364,7 @@ public partial class DiscountController : BaseAdminController
 
                 //set parent identifier if specified
                 if (parentId.HasValue)
-                {
-                    //the parent group should belong to the same discount
-                    var parentRequirement = await _discountService.GetDiscountRequirementByIdAsync(parentId.Value);
-                    if (parentRequirement == null || parentRequirement.DiscountId != discount.Id || !parentRequirement.IsGroup)
-                        return await AccessDeniedJsonAsync();
-
                     discountRequirement.ParentId = parentId.Value;
-                }
                 else
                 {
                     //or default group identifier
