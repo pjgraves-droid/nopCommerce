@@ -38,7 +38,7 @@ public class AvalaraAddressValidationControllerTests : ServiceTest
         _orderRepository = GetService<IRepository<Order>>();
         _storeContext = GetService<IStoreContext>();
         _workContext = GetService<IWorkContext>();
-        _taxSettings = GetService<TaxSettings>();
+        _taxSettings = new TaxSettings { TaxBasedOn = TaxBasedOn.BillingAddress };
 
         _controller = new AddressValidationController(_addressService, _customerService, _genericAttributeService,
             _customerAddressMappingRepository, _orderRepository, _storeContext, _workContext, _taxSettings);
@@ -141,12 +141,14 @@ public class AvalaraAddressValidationControllerTests : ServiceTest
         (await _genericAttributeService.GetAttributeAsync<int>(_customer, AvalaraTaxDefaults.ValidatedAddressIdAttribute, storeId)).Should().Be(0);
 
         var customer = await _customerService.GetCustomerByIdAsync(_customer.Id);
-        if (_taxSettings.TaxBasedOn == TaxBasedOn.BillingAddress)
-            customer.BillingAddressId.Should().Be(validatedAddress.Id);
+        customer.BillingAddressId.Should().Be(validatedAddress.Id);
 
         //the customer's own address can still be selected
+        customer.BillingAddressId = billing;
+        await _customerService.UpdateCustomerAsync(customer);
         await _controller.UseValidatedAddress(validatedAddress.Id, false);
-        (await _customerService.GetCustomerAddressAsync(_customer.Id, validatedAddress.Id)).Should().NotBeNull();
+        customer = await _customerService.GetCustomerByIdAsync(_customer.Id);
+        customer.BillingAddressId.Should().Be(validatedAddress.Id);
 
         await _customerService.RemoveCustomerAddressAsync(customer, validatedAddress);
         customer.BillingAddressId = billing;
