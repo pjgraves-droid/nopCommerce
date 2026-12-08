@@ -132,11 +132,9 @@ public class AvalaraAddressValidationControllerTests : ServiceTest
         await _controller.UseValidatedAddress(otherCustomerAddress.Id, true);
         await AssertNotLinkedAsync(otherCustomerAddress.Id, billing, shipping);
 
-        //the pending identifier is single-use, so it was consumed by the previous attempt
-        await _controller.UseValidatedAddress(validatedAddress.Id, true);
-        (await _customerService.GetCustomerAddressAsync(_customer.Id, validatedAddress.Id)).Should().BeNull();
+        //a refused identifier doesn't discard the pending one
+        (await _genericAttributeService.GetAttributeAsync<int>(_customer, AvalaraTaxDefaults.ValidatedAddressIdAttribute, storeId)).Should().Be(validatedAddress.Id);
 
-        await _genericAttributeService.SaveAttributeAsync(_customer, AvalaraTaxDefaults.ValidatedAddressIdAttribute, validatedAddress.Id, storeId);
         await _controller.UseValidatedAddress(validatedAddress.Id, true);
 
         (await _customerService.GetCustomerAddressAsync(_customer.Id, validatedAddress.Id)).Should().NotBeNull();

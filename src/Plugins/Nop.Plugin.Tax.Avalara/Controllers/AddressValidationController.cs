@@ -68,12 +68,11 @@ public class AddressValidationController : BaseController
         var validatedAddressId = await _genericAttributeService
             .GetAttributeAsync<int>(customer, AvalaraTaxDefaults.ValidatedAddressIdAttribute, store.Id);
 
-        //the stored identifier can be used only once
-        if (validatedAddressId > 0)
-            await _genericAttributeService.SaveAttributeAsync<int?>(customer, AvalaraTaxDefaults.ValidatedAddressIdAttribute, null, store.Id);
-
         if (validatedAddressId <= 0 || validatedAddressId != addressId)
             return null;
+
+        //the stored identifier can be used only once
+        await _genericAttributeService.SaveAttributeAsync<int?>(customer, AvalaraTaxDefaults.ValidatedAddressIdAttribute, null, store.Id);
 
         //ensure the address isn't already used by any customer or order
         if (await _customerAddressMappingRepository.Table.AnyAsync(mapping => mapping.AddressId == addressId))
