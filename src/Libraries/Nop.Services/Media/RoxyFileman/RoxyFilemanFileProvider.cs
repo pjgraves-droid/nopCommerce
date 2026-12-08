@@ -277,7 +277,7 @@ using SkiaSharp;
      public virtual async Task<RoxyFilemanConfig> GetOrCreateConfigurationAsync(string pathBase, string lang)
      {
          //check whether the path base has changed, otherwise there is no need to overwrite the configuration file
-         if (Singleton<RoxyFilemanConfig>.Instance?.RETURN_URL_PREFIX?.Equals($"{pathBase}/images/uploaded/") ?? false)
+         if (Singleton<RoxyFilemanConfig>.Instance?.RETURN_URL_PREFIX?.Equals(pathBase) ?? false)
          {
              return Singleton<RoxyFilemanConfig>.Instance;
          }
