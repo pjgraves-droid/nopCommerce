@@ -1,8 +1,8 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Nop.Core;
 using Nop.Core.Configuration;
 using Nop.Core.Domain.Orders;
@@ -612,13 +612,13 @@ public class PayPalCommerceController : BasePluginController
 
         try
         {
-            if (JToken.Parse(config) is not JObject configObject)
+            if (JsonNode.Parse(config) is not JsonObject configObject)
                 return false;
 
-            normalizedConfig = configObject.ToString(Formatting.None);
+            normalizedConfig = configObject.ToJsonString();
             return true;
         }
-        catch (JsonReaderException)
+        catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException)
         {
             return false;
         }

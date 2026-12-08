@@ -1,16 +1,16 @@
 ﻿@model PayLaterConfigurationModel
 
-@using Newtonsoft.Json
-@using Newtonsoft.Json.Linq
+@using System.Text.Json
+@using System.Text.Json.Nodes
 
 @{
     var config = "{}";
     try
     {
-        if (JToken.Parse(Model.Config ?? "{}") is JObject configObject)
-            config = JsonConvert.SerializeObject(configObject, new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml });
+        if (JsonNode.Parse(Model.Config ?? "{}") is JsonObject configObject)
+            config = configObject.ToJsonString();
     }
-    catch (JsonReaderException)
+    catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException)
     {
     }
 
