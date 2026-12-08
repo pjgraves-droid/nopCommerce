@@ -54,7 +54,7 @@ public partial class RoxyFilemanException : Exception
         var fileProvider = EngineContext.Current.Resolve<INopFileProvider>();
 
         var roxyConfig = Singleton<RoxyFilemanConfig>.Instance;
-        var languageFile = fileProvider.GetAbsolutePath($"{NopRoxyFilemanDefaults.LanguageDirectory}/{roxyConfig.LANG}.json");
+        var languageFile = fileProvider.GetAbsolutePath($"{NopRoxyFilemanDefaults.LanguageDirectory}/{roxyConfig?.LANG ?? "en"}.json");
 
         if (!fileProvider.FileExists(languageFile))
             languageFile = fileProvider.GetAbsolutePath($"{NopRoxyFilemanDefaults.LanguageDirectory}/en.json");
